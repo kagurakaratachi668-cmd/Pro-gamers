@@ -168,7 +168,7 @@
     </nav>
 
     <!-- Deck 7 Slide -->
-    <main id="slide-stage" class="relative min-h-screen pt-20 pb-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex flex-col justify-center">
+    <main id="slide-stage" class="relative min-h-screen pt-20 pb-36 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex flex-col justify-center">
         <div id="slide-viewport" class="relative w-full">
 
             <!-- SLIDE 1: Hero / Beranda -->
@@ -627,10 +627,10 @@
     </div>
 
     <!-- Musik Latar -->
-    <audio id="bg-music" loop preload="metadata">
+    <audio id="bg-music" loop preload="auto">
         <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg">
     </audio>
-    <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-6 left-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-full glass-card border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition transform hover:-translate-y-0.5" title="Putar / Jeda Musik">
+    <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full glass-card border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition transform hover:-translate-y-0.5" title="Putar / Jeda Musik">
         <i id="music-icon" class="fa-solid fa-music text-blue-400"></i>
         <span id="music-label" class="text-xs font-semibold tracking-wide">Putar Musik</span>
     </button>
@@ -649,7 +649,7 @@
         let synthPlaying = false;
         let synthStep = 0;
 
-        function startAmbientSynth() {
+        async function startAmbientSynth() {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return false;
 
@@ -657,16 +657,18 @@
                 synthCtx = new AudioCtx();
             }
             if (synthCtx.state === 'suspended') {
-                synthCtx.resume().catch(() => {});
+                try {
+                    await synthCtx.resume();
+                } catch (_) {}
             }
 
             if (synthPlaying) return true;
             synthPlaying = true;
 
-            // Progresi chord lembut (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+            // Progresi chord lembut + melodi arpeggio agar langsung terdengar jelas
             const chords = [
-                [261.63, 329.63, 392.00, 493.88],
-                [220.00, 261.63, 329.63, 392.00],
+                [261.63, 329.63, 392.00, 523.25],
+                [220.00, 261.63, 329.63, 440.00],
                 [174.61, 220.00, 261.63, 349.23],
                 [196.00, 246.94, 293.66, 392.00]
             ];
@@ -681,19 +683,20 @@
                     const osc = synthCtx.createOscillator();
                     const gain = synthCtx.createGain();
                     osc.type = idx === 0 ? 'triangle' : 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
+                    const startAt = now + idx * 0.14;
+                    osc.frequency.setValueAtTime(freq, startAt);
 
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.045 : 0.02, now + 0.35);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+                    gain.gain.setValueAtTime(0.0001, startAt);
+                    gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.08, startAt + 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.1);
 
                     osc.connect(gain);
                     gain.connect(synthCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 2.6);
+                    osc.start(startAt);
+                    osc.stop(startAt + 2.2);
                 });
 
-                synthTimerId = setTimeout(playStep, 2400);
+                synthTimerId = setTimeout(playStep, 1950);
             };
 
             playStep();
@@ -832,18 +835,22 @@
             }
 
             if (audio.paused) {
-                audio.play().then(() => {
-                    setMusicPlayingUI(true, 'Jeda Musik');
-                }).catch((err) => {
-                    console.warn('MP3 lokal tidak tersedia, memakai synth bawaan:', err);
-                    const ok = startAmbientSynth();
-                    if (ok) {
-                        setMusicPlayingUI(true, 'Synth Aktif');
-                        showToast('MP3 tidak ada; memutar musik synth bawaan.', 'success');
-                    } else {
-                        showToast('Browser tidak mendukung pemutaran audio.', 'error');
-                    }
-                });
+                audio.volume = 0.85;
+                const playPromise = audio.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(() => {
+                        setMusicPlayingUI(true, 'Jeda Musik');
+                    }).catch(async (err) => {
+                        console.warn('MP3 lokal tidak tersedia, memakai synth bawaan:', err);
+                        const ok = await startAmbientSynth();
+                        if (ok) {
+                            setMusicPlayingUI(true, 'Synth Aktif');
+                            showToast('MP3 tidak ada; memutar musik synth bawaan.', 'success');
+                        } else {
+                            showToast('Browser tidak mendukung pemutaran audio.', 'error');
+                        }
+                    });
+                }
             } else {
                 audio.pause();
                 setMusicPlayingUI(false, 'Putar Musik');
