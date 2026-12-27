@@ -284,22 +284,6 @@
                                 <span class="text-white font-semibold text-right">Main Game & Jalan-jalan</span>
                             </div>
                         </div>
-
-                        <div class="pt-3 border-t border-gray-800/80 space-y-2.5">
-                            <p class="text-xs font-semibold text-gray-300 flex items-center gap-2">
-                                <i class="fa-solid fa-sliders text-blue-400"></i> Uji Media Lokal (Avatar & Musik)
-                            </p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <label class="cursor-pointer px-4 py-3 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 text-center transition">
-                                    <i class="fa-solid fa-image mr-1.5 text-amber-400"></i> Ganti Foto Avatar
-                                    <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
-                                </label>
-                                <label class="cursor-pointer px-4 py-3 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 text-center transition">
-                                    <i class="fa-solid fa-file-audio mr-1.5 text-blue-400"></i> Muat MP3 Lokal
-                                    <input type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)">
-                                </label>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -653,12 +637,218 @@
 
     <script>
         let toastTimeoutId = null;
-        let customAudioUrl = null;
         let currentSlide = 0;
         const totalSlides = 7;
         let leaveTimerId = null;
         let glowTimerId = null;
         let chartsInitialized = false;
+
+        // Fallback Web Audio Synth (aktif otomatis bila MP3 lokal tidak tersedia)
+        let synthCtx = null;
+        let synthTimerId = null;
+        let synthPlaying = false;
+        let synthStep = 0;
+
+        function startAmbientSynth() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+
+            if (!synthCtx) {
+                synthCtx = new AudioCtx();
+            }
+            if (synthCtx.state === 'suspended') {
+                synthCtx.resume().catch(() => {});
+            }
+
+            if (synthPlaying) return true;
+            synthPlaying = true;
+
+            // Progresi chord lembut (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+            const chords = [
+                [261.63, 329.63, 392.00, 493.88],
+                [220.00, 261.63, 329.63, 392.00],
+                [174.61, 220.00, 261.63, 349.23],
+                [196.00, 246.94, 293.66, 392.00]
+            ];
+
+            const playStep = () => {
+                if (!synthPlaying || !synthCtx) return;
+                const now = synthCtx.currentTime;
+                const chord = chords[synthStep % chords.length];
+                synthStep += 1;
+
+                chord.forEach((freq, idx) => {
+                    const osc = synthCtx.createOscillator();
+                    const gain = synthCtx.createGain();
+                    osc.type = idx === 0 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.045 : 0.02, now + 0.35);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+
+                    osc.connect(gain);
+                    gain.connect(synthCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 2.6);
+                });
+
+                synthTimerId = setTimeout(playStep, 2400);
+            };
+
+            playStep();
+            return true;
+        }
+
+        function stopAmbientSynth() {
+            synthPlaying = false;
+            if (synthTimerId) {
+                clearTimeout(synthTimerId);
+                synthTimerId = null;
+            }
+        }
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        }
+
+        const mabarModal = document.getElementById('mabar-modal');
+        function openMabarModal() {
+            if (!mabarModal) return;
+            mabarModal.classList.remove('hidden');
+            mabarModal.classList.add('flex');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+        }
+        function closeMabarModal() {
+            if (!mabarModal) return;
+            mabarModal.classList.add('hidden');
+            mabarModal.classList.remove('flex');
+        }
+        if (mabarModal) {
+            mabarModal.addEventListener('click', (e) => {
+                if (e.target === mabarModal) closeMabarModal();
+            });
+        }
+
+        const lightboxModal = document.getElementById('lightbox-modal');
+        function openLightbox(src, caption) {
+            if (!lightboxModal || !src) return;
+            const img = document.getElementById('lightbox-img');
+            const cap = document.getElementById('lightbox-caption');
+            if (img) img.src = src;
+            if (cap) cap.textContent = caption || 'Preview Foto';
+            lightboxModal.classList.remove('hidden');
+            lightboxModal.classList.add('flex');
+        }
+        function closeLightbox() {
+            if (!lightboxModal) return;
+            lightboxModal.classList.add('hidden');
+            lightboxModal.classList.remove('flex');
+        }
+        if (lightboxModal) {
+            lightboxModal.addEventListener('click', (e) => {
+                if (e.target === lightboxModal) closeLightbox();
+            });
+        }
+
+        function showToast(message, variant = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMessage || !toastIcon) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('bg-emerald-600', 'bg-rose-600');
+            toast.classList.add(variant === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+            toastIcon.className = variant === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        async function copyGameId() {
+            const idText = '720926408 (8868)';
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(idText);
+                    showToast(`ID ${idText} berhasil disalin!`);
+                    return;
+                }
+            } catch (_) {}
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = idText;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                const copied = document.execCommand('copy');
+                showToast(copied ? `ID ${idText} berhasil disalin!` : `Salin ID secara manual: ${idText}`, copied ? 'success' : 'error');
+            } catch (err) {
+                console.error('Gagal menyalin ID:', err);
+                showToast('Gagal menyalin ID.', 'error');
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        function setMusicPlayingUI(isPlaying, labelText) {
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+            const btn = document.getElementById('music-toggle-btn');
+            if (!icon || !label || !btn) return;
+
+            if (isPlaying) {
+                icon.className = 'fa-solid fa-pause text-amber-400';
+                label.textContent = labelText || 'Jeda Musik';
+                btn.classList.add('border-amber-500/50');
+                btn.classList.remove('border-blue-500/40');
+            } else {
+                icon.className = 'fa-solid fa-music text-blue-400';
+                label.textContent = labelText || 'Putar Musik';
+                btn.classList.add('border-blue-500/40');
+                btn.classList.remove('border-amber-500/50');
+            }
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            if (!audio) return;
+
+            if (synthPlaying) {
+                stopAmbientSynth();
+                setMusicPlayingUI(false, 'Putar Musik');
+                return;
+            }
+
+            if (audio.paused) {
+                audio.play().then(() => {
+                    setMusicPlayingUI(true, 'Jeda Musik');
+                }).catch((err) => {
+                    console.warn('MP3 lokal tidak tersedia, memakai synth bawaan:', err);
+                    const ok = startAmbientSynth();
+                    if (ok) {
+                        setMusicPlayingUI(true, 'Synth Aktif');
+                        showToast('MP3 tidak ada; memutar musik synth bawaan.', 'success');
+                    } else {
+                        showToast('Browser tidak mendukung pemutaran audio.', 'error');
+                    }
+                });
+            } else {
+                audio.pause();
+                setMusicPlayingUI(false, 'Putar Musik');
+            }
+        }
 
         /**
          * Berpindah ke slide tertentu (0..6) dengan efek transisi terbit yang lambat & smooth.
