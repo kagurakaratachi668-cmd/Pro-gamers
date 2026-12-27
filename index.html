@@ -123,6 +123,17 @@
         .horizon-glow.is-rising {
             opacity: 1;
         }
+        .typing-cursor::after {
+            content: '|';
+            display: inline-block;
+            margin-left: 2px;
+            color: #f59e0b;
+            animation: blinkCursor 0.85s steps(1, end) infinite;
+        }
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-blue-500 selection:text-white">
@@ -265,23 +276,23 @@
                         <div class="space-y-3 text-sm">
                             <div class="flex items-center justify-between bg-gray-900/60 px-4 py-3 rounded-xl border border-gray-800/80">
                                 <span class="text-gray-400 flex items-center gap-2"><i class="fa-solid fa-user text-blue-400 w-4"></i> Nama Lengkap</span>
-                                <span class="text-white font-semibold text-right">Rahmat Hidayat</span>
+                                <span data-typed-value="Rahmat Hidayat" class="text-white font-semibold text-right">Rahmat Hidayat</span>
                             </div>
                             <div class="flex items-center justify-between bg-gray-900/60 px-4 py-3 rounded-xl border border-gray-800/80">
                                 <span class="text-gray-400 flex items-center gap-2"><i class="fa-solid fa-gamepad text-purple-400 w-4"></i> Nickname (IGN)</span>
-                                <span class="text-white font-semibold text-right">禪|•Ryu sensei</span>
+                                <span data-typed-value="禪|•Ryu sensei" class="text-white font-semibold text-right">禪|•Ryu sensei</span>
                             </div>
                             <div class="flex items-center justify-between bg-gray-900/60 px-4 py-3 rounded-xl border border-gray-800/80">
                                 <span class="text-gray-400 flex items-center gap-2"><i class="fa-solid fa-location-dot text-rose-400 w-4"></i> Domisili</span>
-                                <span class="text-white font-semibold text-right">Lampung, Indonesia</span>
+                                <span data-typed-value="Lampung, Indonesia" class="text-white font-semibold text-right">Lampung, Indonesia</span>
                             </div>
                             <div class="flex items-center justify-between bg-gray-900/60 px-4 py-3 rounded-xl border border-gray-800/80">
                                 <span class="text-gray-400 flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-400 w-4"></i> Squad</span>
-                                <span class="text-white font-semibold text-right">SBR • Saburai Brothers</span>
+                                <span data-typed-value="SBR • Saburai Brothers" class="text-white font-semibold text-right">SBR • Saburai Brothers</span>
                             </div>
                             <div class="flex items-center justify-between bg-gray-900/60 px-4 py-3 rounded-xl border border-gray-800/80">
                                 <span class="text-gray-400 flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400 w-4"></i> Hobi</span>
-                                <span class="text-white font-semibold text-right">Main Game & Jalan-jalan</span>
+                                <span data-typed-value="Main Game & Jalan-jalan" class="text-white font-semibold text-right">Main Game & Jalan-jalan</span>
                             </div>
                         </div>
                     </div>
@@ -445,18 +456,18 @@
                         <div class="relative w-56 h-56 mx-auto my-2 flex items-center justify-center">
                             <canvas id="winRateDoughnut"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                <span class="font-gaming text-3xl font-black text-white">58.4%</span>
+                                <span id="winRatePercentText" class="font-gaming text-3xl font-black text-white">0.0%</span>
                                 <span class="text-xs text-emerald-400 font-semibold">Win Rate</span>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-gray-800 text-center">
                             <div class="bg-gray-900/60 rounded-xl p-3 border border-gray-800">
                                 <p class="text-xs text-gray-400">Menang (Win)</p>
-                                <p class="font-gaming font-bold text-emerald-400 text-lg">4,440</p>
+                                <p id="winCountText" class="font-gaming font-bold text-emerald-400 text-lg">0</p>
                             </div>
                             <div class="bg-gray-900/60 rounded-xl p-3 border border-gray-800">
                                 <p class="text-xs text-gray-400">Kalah (Lose)</p>
-                                <p class="font-gaming font-bold text-rose-400 text-lg">3,162</p>
+                                <p id="loseCountText" class="font-gaming font-bold text-rose-400 text-lg">0</p>
                             </div>
                         </div>
                     </div>
@@ -642,6 +653,15 @@
         let leaveTimerId = null;
         let glowTimerId = null;
         let chartsInitialized = false;
+        let winRateDoughnutChart = null;
+        let winRateBarChart = null;
+        const winRateBarTargets = [59.8, 56.5, 64.2, 57.0, 61.4, 54.8];
+        let barWaveAnimFrameId = null;
+        let percentAnimFrameId = null;
+        let winCountAnimFrameId = null;
+        let loseCountAnimFrameId = null;
+        let biodataTypingTimerIds = [];
+        let biodataTypingRunId = 0;
 
         // Fallback Web Audio Synth (aktif otomatis bila MP3 lokal tidak tersedia)
         let synthCtx = null;
@@ -905,8 +925,18 @@
             if (mobileMenu) mobileMenu.classList.add('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            if (currentSlide === 4 && !chartsInitialized) {
-                initCharts();
+            if (currentSlide === 1) {
+                playBiodataTypewriter();
+            } else {
+                stopBiodataTypewriter(true);
+            }
+
+            if (currentSlide === 4) {
+                if (!chartsInitialized) {
+                    initCharts();
+                } else {
+                    replayChartsAnimation();
+                }
             }
         }
 
@@ -944,43 +974,262 @@
             });
         }
 
-        // Navigasi keyboard kiri/kanan antar slide (ketika modal tertutup)
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeMabarModal();
-                closeLightbox();
-                return;
+        function stopBiodataTypewriter(restoreFullText = false) {
+            biodataTypingRunId += 1;
+            if (biodataTypingTimerIds.length) {
+                biodataTypingTimerIds.forEach((id) => clearTimeout(id));
+                biodataTypingTimerIds = [];
             }
+            const items = Array.from(document.querySelectorAll('[data-typed-value]'));
+            items.forEach((el) => {
+                el.classList.remove('typing-cursor');
+                if (restoreFullText) {
+                    el.textContent = el.getAttribute('data-typed-value') || '';
+                }
+            });
+        }
+
+        function playBiodataTypewriter() {
+            stopBiodataTypewriter(false);
+            const runId = biodataTypingRunId;
+            const items = Array.from(document.querySelectorAll('[data-typed-value]'));
+            if (!items.length) return;
+
+            const targets = items.map((el) => ({
+                el,
+                text: el.getAttribute('data-typed-value') || ''
+            }));
+
+            // Mengetik semua baris Biodata secara bersamaan (paralel)
+            targets.forEach(({ el, text }) => {
+                el.textContent = '';
+                el.classList.add('typing-cursor');
+
+                let charIdx = 0;
+                const typeChar = () => {
+                    if (runId !== biodataTypingRunId || currentSlide !== 1) return;
+
+                    if (charIdx <= text.length) {
+                        el.textContent = text.slice(0, charIdx);
+                        charIdx += 1;
+                        const timerId = setTimeout(typeChar, 58);
+                        biodataTypingTimerIds.push(timerId);
+                    } else {
+                        const cursorTimerId = setTimeout(() => {
+                            if (runId === biodataTypingRunId) {
+                                el.classList.remove('typing-cursor');
+                            }
+                        }, 1200);
+                        biodataTypingTimerIds.push(cursorTimerId);
+                    }
+                };
+
+                const startTimerId = setTimeout(typeChar, 260);
+                biodataTypingTimerIds.push(startTimerId);
+            });
+        }
+
+        function animateWinRatePercent(targetValue = 58.4, duration = 1350) {
+            const el = document.getElementById('winRatePercentText');
+            if (!el) return;
+
+            if (percentAnimFrameId) {
+                cancelAnimationFrame(percentAnimFrameId);
+                percentAnimFrameId = null;
+            }
+
+            const startTime = performance.now();
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const value = targetValue * easeOutCubic(progress);
+                el.textContent = `${value.toFixed(1)}%`;
+
+                if (progress < 1) {
+                    percentAnimFrameId = requestAnimationFrame(step);
+                } else {
+                    el.textContent = `${targetValue.toFixed(1)}%`;
+                    percentAnimFrameId = null;
+                }
+            };
+
+            el.textContent = '0.0%';
+            percentAnimFrameId = requestAnimationFrame(step);
+        }
+
+        function animateCountValue(elementId, frameRefKey, targetValue, duration = 1350) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            if (frameRefKey === 'win' && winCountAnimFrameId) {
+                cancelAnimationFrame(winCountAnimFrameId);
+                winCountAnimFrameId = null;
+            }
+            if (frameRefKey === 'lose' && loseCountAnimFrameId) {
+                cancelAnimationFrame(loseCountAnimFrameId);
+                loseCountAnimFrameId = null;
+            }
+
+            const startTime = performance.now();
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const current = Math.round(targetValue * easeOutCubic(progress));
+                el.textContent = current.toLocaleString('en-US');
+
+                if (progress < 1) {
+                    const nextId = requestAnimationFrame(step);
+                    if (frameRefKey === 'win') winCountAnimFrameId = nextId;
+                    if (frameRefKey === 'lose') loseCountAnimFrameId = nextId;
+                } else {
+                    el.textContent = targetValue.toLocaleString('en-US');
+                    if (frameRefKey === 'win') winCountAnimFrameId = null;
+                    if (frameRefKey === 'lose') loseCountAnimFrameId = null;
+                }
+            };
+
+            el.textContent = '0';
+            const initialId = requestAnimationFrame(step);
+            if (frameRefKey === 'win') winCountAnimFrameId = initialId;
+            if (frameRefKey === 'lose') loseCountAnimFrameId = initialId;
+        }
+
+        function replayChartsAnimation() {
+            animateWinRatePercent(58.4, 2400);
+            animateCountValue('winCountText', 'win', 4440, 2400);
+            animateCountValue('loseCountText', 'lose', 3162, 2400);
+
+            if (winRateDoughnutChart) {
+                winRateDoughnutChart.options.animation = {
+                    duration: 2400,
+                    easing: 'easeInOutCubic',
+                    animateRotate: true,
+                    animateScale: true
+                };
+                winRateDoughnutChart.reset();
+                winRateDoughnutChart.update();
+            }
+            animateBarChartSlow();
+        }
+
+        function animateBarChartSlow() {
+            if (!winRateBarChart) return;
+
+            if (barWaveAnimFrameId) {
+                cancelAnimationFrame(barWaveAnimFrameId);
+                barWaveAnimFrameId = null;
+            }
+
+            const totalDuration = 2600; // Durasi lambat per siklus
+            const staggerStep = 190; // Jeda antar batang (Ranked -> Roam)
+            const startTime = performance.now();
+            const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                let allFinished = true;
+
+                const nextValues = winRateBarTargets.map((target, idx) => {
+                    const barElapsed = elapsed - idx * staggerStep;
+                    if (barElapsed <= 0) {
+                        allFinished = false;
+                        return 0;
+                    }
+                    const progress = Math.min(1, barElapsed / (totalDuration - staggerStep * 2));
+                    if (progress < 1) allFinished = false;
+                    return Number((target * easeInOutCubic(progress)).toFixed(2));
+                });
+
+                winRateBarChart.data.datasets[0].data = nextValues;
+                winRateBarChart.update('none');
+
+                if (!allFinished) {
+                    barWaveAnimFrameId = requestAnimationFrame(step);
+                } else {
+                    winRateBarChart.data.datasets[0].data = [...winRateBarTargets];
+                    winRateBarChart.update('none');
+                    barWaveAnimFrameId = null;
+                }
+            };
+
+            winRateBarChart.data.datasets[0].data = winRateBarTargets.map(() => 0);
+            winRateBarChart.update('none');
+            barWaveAnimFrameId = requestAnimationFrame(step);
+        }
+
+        // Gestur swipe horizontal di seluruh halaman (touch + mouse drag, kecuali saat modal terbuka)
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let isTrackingTouchSwipe = false;
+        let isTrackingMouseSwipe = false;
+
+        function isModalOpen() {
             const mabarOpen = mabarModal && mabarModal.classList.contains('flex');
             const lightOpen = lightboxModal && lightboxModal.classList.contains('flex');
-            if (mabarOpen || lightOpen) return;
+            return Boolean(mabarOpen || lightOpen);
+        }
 
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
+        function shouldIgnoreSwipeTarget(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            return Boolean(target.closest('button, a, input, textarea, select, canvas, #mobile-menu'));
+        }
+
+        document.addEventListener('touchstart', (e) => {
+            if (isModalOpen() || e.touches.length !== 1) {
+                isTrackingTouchSwipe = false;
+                return;
+            }
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            isTrackingTouchSwipe = true;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!isTrackingTouchSwipe || !e.changedTouches.length) return;
+            isTrackingTouchSwipe = false;
+
+            const dx = e.changedTouches[0].clientX - swipeStartX;
+            const dy = e.changedTouches[0].clientY - swipeStartY;
+
+            // Pastikan geseran lebih dominan horizontal agar scroll vertikal tetap nyaman
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || isModalOpen() || shouldIgnoreSwipeTarget(e.target)) {
+                isTrackingMouseSwipe = false;
+                return;
+            }
+            swipeStartX = e.clientX;
+            swipeStartY = e.clientY;
+            isTrackingMouseSwipe = true;
         });
 
-        // Gestur swipe horizontal di layar sentuh
-        let touchStartX = 0;
-        const stageEl = document.getElementById('slide-stage');
-        if (stageEl) {
-            stageEl.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].clientX;
-            }, { passive: true });
-            stageEl.addEventListener('touchend', (e) => {
-                const dx = e.changedTouches[0].clientX - touchStartX;
-                if (Math.abs(dx) > 65) {
-                    if (dx < 0) nextSlide();
-                    else prevSlide();
-                }
-            }, { passive: true });
-        }
+        document.addEventListener('mouseup', (e) => {
+            if (!isTrackingMouseSwipe) return;
+            isTrackingMouseSwipe = false;
+
+            const dx = e.clientX - swipeStartX;
+            const dy = e.clientY - swipeStartY;
+            if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        });
 
         function initCharts() {
             if (chartsInitialized || typeof Chart === 'undefined') return;
             try {
                 const doughnutCanvas = document.getElementById('winRateDoughnut');
                 if (doughnutCanvas) {
-                    new Chart(doughnutCanvas.getContext('2d'), {
+                    winRateDoughnutChart = new Chart(doughnutCanvas.getContext('2d'), {
                         type: 'doughnut',
                         data: {
                             labels: ['Menang', 'Kalah'],
@@ -996,6 +1245,12 @@
                             responsive: true,
                             maintainAspectRatio: false,
                             cutout: '74%',
+                            animation: {
+                                duration: 1400,
+                                easing: 'easeOutQuart',
+                                animateRotate: true,
+                                animateScale: true
+                            },
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
@@ -1013,13 +1268,13 @@
 
                 const barCanvas = document.getElementById('winRateBar');
                 if (barCanvas) {
-                    new Chart(barCanvas.getContext('2d'), {
+                    winRateBarChart = new Chart(barCanvas.getContext('2d'), {
                         type: 'bar',
                         data: {
                             labels: ['Ranked', 'Classic', 'Mage', 'Fighter', 'Jungler', 'Roam'],
                             datasets: [{
                                 label: 'Win Rate (%)',
-                                data: [59.8, 56.5, 64.2, 57.0, 61.4, 54.8],
+                                data: [0, 0, 0, 0, 0, 0],
                                 backgroundColor: [
                                     'rgba(59, 130, 246, 0.85)',
                                     'rgba(139, 92, 246, 0.85)',
@@ -1036,11 +1291,17 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
+                            animation: false,
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
                                     backgroundColor: '#0f172a',
-                                    callbacks: { label: (context) => ` Win Rate: ${context.raw}%` }
+                                    callbacks: {
+                                        label: (context) => {
+                                            const actual = winRateBarTargets[context.dataIndex] ?? context.raw;
+                                            return ` Win Rate: ${actual}%`;
+                                        }
+                                    }
                                 }
                             },
                             scales: {
@@ -1059,6 +1320,9 @@
                     });
                 }
                 chartsInitialized = true;
+                if (currentSlide === 4) {
+                    replayChartsAnimation();
+                }
             } catch (err) {
                 console.error('Gagal menginisialisasi Chart.js:', err);
             }
@@ -1068,6 +1332,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             updateSlideControls();
             initCharts();
+            if (currentSlide === 1) {
+                playBiodataTypewriter();
+            }
         });
     </script>
 </body>
