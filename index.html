@@ -493,8 +493,44 @@ html
         <span>ID 720926408 (8868) berhasil disalin!</span>
     </div>
 
+    <!-- Pemutar Musik Latar Mengambang -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg">
+    </audio>
+    <button id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full glass-card border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition transform hover:-translate-y-0.5" title="Putar / Jeda Musik">
+        <i id="music-icon" class="fa-solid fa-music text-blue-400"></i>
+        <span id="music-label" class="text-xs font-semibold tracking-wide">Putar Musik</span>
+    </button>
+
     <!-- Interactive JavaScript -->
     <script>
+        // Kontrol Pemutar Musik Latar
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+            const btn = document.getElementById('music-toggle-btn');
+
+            if (!audio) return;
+
+            if (audio.paused) {
+                audio.play().then(() => {
+                    icon.className = 'fa-solid fa-pause text-amber-400';
+                    label.textContent = 'Jeda Musik';
+                    btn.classList.add('border-amber-500/50');
+                    btn.classList.remove('border-blue-500/40');
+                }).catch((err) => {
+                    console.error('Gagal memutar musik:', err);
+                });
+            } else {
+                audio.pause();
+                icon.className = 'fa-solid fa-music text-blue-400';
+                label.textContent = 'Putar Musik';
+                btn.classList.add('border-blue-500/40');
+                btn.classList.remove('border-amber-500/50');
+            }
+        }
+
         // Toggle Mobile Menu
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
@@ -656,4 +692,3 @@ html
     </script>
 </body>
 </html>
-```
