@@ -663,72 +663,17 @@
         let biodataTypingTimerIds = [];
         let biodataTypingRunId = 0;
 
-        // Fallback Web Audio Synth (aktif otomatis bila MP3 lokal tidak tersedia)
-        let synthCtx = null;
-        let synthTimerId = null;
-        let synthPlaying = false;
-        let synthStep = 0;
+        function stopBiodataTypewriter(restoreFullText = true) {
+            biodataTypingRunId += 1;
+            biodataTypingTimerIds.forEach((id) => clearTimeout(id));
+            biodataTypingTimerIds = [];
 
-        async function startAmbientSynth() {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return false;
-
-            if (!synthCtx) {
-                synthCtx = new AudioCtx();
-            }
-            if (synthCtx.state === 'suspended') {
-                try {
-                    await synthCtx.resume();
-                } catch (_) {}
-            }
-
-            if (synthPlaying) return true;
-            synthPlaying = true;
-
-            // Progresi chord lembut + melodi arpeggio agar langsung terdengar jelas
-            const chords = [
-                [261.63, 329.63, 392.00, 523.25],
-                [220.00, 261.63, 329.63, 440.00],
-                [174.61, 220.00, 261.63, 349.23],
-                [196.00, 246.94, 293.66, 392.00]
-            ];
-
-            const playStep = () => {
-                if (!synthPlaying || !synthCtx) return;
-                const now = synthCtx.currentTime;
-                const chord = chords[synthStep % chords.length];
-                synthStep += 1;
-
-                chord.forEach((freq, idx) => {
-                    const osc = synthCtx.createOscillator();
-                    const gain = synthCtx.createGain();
-                    osc.type = idx === 0 ? 'triangle' : 'sine';
-                    const startAt = now + idx * 0.14;
-                    osc.frequency.setValueAtTime(freq, startAt);
-
-                    gain.gain.setValueAtTime(0.0001, startAt);
-                    gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.08, startAt + 0.12);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.1);
-
-                    osc.connect(gain);
-                    gain.connect(synthCtx.destination);
-                    osc.start(startAt);
-                    osc.stop(startAt + 2.2);
-                });
-
-                synthTimerId = setTimeout(playStep, 1950);
-            };
-
-            playStep();
-            return true;
-        }
-
-        function stopAmbientSynth() {
-            synthPlaying = false;
-            if (synthTimerId) {
-                clearTimeout(synthTimerId);
-                synthTimerId = null;
-            }
+            document.querySelectorAll('[data-typed-value]').forEach((el) => {
+                el.classList.remove('typing-cursor');
+                if (restoreFullText) {
+                    el.textContent = el.getAttribute('data-typed-value') || '';
+                }
+            });
         }
 
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -848,145 +793,21 @@
             const audio = document.getElementById('bg-music');
             if (!audio) return;
 
-            if (synthPlaying) {
-                stopAmbientSynth();
-                setMusicPlayingUI(false, 'Putar Musik');
-                return;
-            }
-
             if (audio.paused) {
                 audio.volume = 0.85;
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.then === 'function') {
                     playPromise.then(() => {
                         setMusicPlayingUI(true, 'Jeda Musik');
-                    }).catch(async (err) => {
-                        console.warn('MP3 lokal tidak tersedia, memakai synth bawaan:', err);
-                        const ok = await startAmbientSynth();
-                        if (ok) {
-                            setMusicPlayingUI(true, 'Synth Aktif');
-                            showToast('MP3 tidak ada; memutar musik synth bawaan.', 'success');
-                        } else {
-                            showToast('Browser tidak mendukung pemutaran audio.', 'error');
-                        }
+                    }).catch((err) => {
+                        console.error('Gagal memutar musik:', err);
+                        showToast('Gagal memutar musik latar.', 'error');
                     });
                 }
             } else {
                 audio.pause();
                 setMusicPlayingUI(false, 'Putar Musik');
             }
-        }
-
-        /**
-         * Berpindah ke slide tertentu (0..6) dengan efek transisi terbit yang lambat & smooth.
-         */
-        function goToSlide(targetIndex) {
-            const clamped = Math.max(0, Math.min(totalSlides - 1, targetIndex));
-            if (clamped === currentSlide) {
-                if (mobileMenu) mobileMenu.classList.add('hidden');
-                return;
-            }
-
-            const panels = Array.from(document.querySelectorAll('.slide-panel'));
-            const prevPanel = panels[currentSlide];
-            const nextPanel = panels[clamped];
-            const glow = document.getElementById('horizon-glow');
-
-            if (leaveTimerId) clearTimeout(leaveTimerId);
-            if (glowTimerId) clearTimeout(glowTimerId);
-
-            panels.forEach((p, idx) => {
-                if (idx !== currentSlide && idx !== clamped) {
-                    p.classList.remove('is-active', 'is-leaving');
-                }
-            });
-
-            if (glow) {
-                glow.classList.add('is-rising');
-                glowTimerId = setTimeout(() => glow.classList.remove('is-rising'), 1150);
-            }
-
-            if (prevPanel) {
-                prevPanel.classList.remove('is-active');
-                prevPanel.classList.add('is-leaving');
-                leaveTimerId = setTimeout(() => {
-                    prevPanel.classList.remove('is-leaving');
-                }, 660);
-            }
-
-            if (nextPanel) {
-                nextPanel.classList.remove('is-leaving', 'is-active');
-                void nextPanel.offsetWidth; // Reflow untuk memicu animasi terbit ulang
-                nextPanel.classList.add('is-active');
-            }
-
-            currentSlide = clamped;
-            updateSlideControls();
-            if (mobileMenu) mobileMenu.classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if (currentSlide === 1) {
-                playBiodataTypewriter();
-            } else {
-                stopBiodataTypewriter(true);
-            }
-
-            if (currentSlide === 4) {
-                if (!chartsInitialized) {
-                    initCharts();
-                } else {
-                    replayChartsAnimation();
-                }
-            }
-        }
-
-        function nextSlide() {
-            goToSlide((currentSlide + 1) % totalSlides);
-        }
-
-        function prevSlide() {
-            goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
-        }
-
-        function updateSlideControls() {
-            const prevBtn = document.getElementById('prev-slide-btn');
-            const nextBtn = document.getElementById('next-slide-btn');
-            if (prevBtn) prevBtn.disabled = currentSlide === 0;
-            if (nextBtn) {
-                nextBtn.innerHTML = currentSlide === totalSlides - 1
-                    ? '<span>Kembali ke Awal</span><i class="fa-solid fa-rotate-left"></i>'
-                    : '<span>Slide Berikutnya</span><i class="fa-solid fa-chevron-right"></i>';
-            }
-
-            document.querySelectorAll('[data-dot]').forEach((dot) => {
-                const idx = Number(dot.getAttribute('data-dot'));
-                const isActive = idx === currentSlide;
-                dot.className = isActive
-                    ? 'h-2.5 w-7 rounded-full bg-amber-400 transition-all duration-500'
-                    : 'h-2.5 w-2.5 rounded-full bg-gray-600 hover:bg-gray-400 transition-all duration-500';
-            });
-
-            document.querySelectorAll('[data-slide-nav]').forEach((link) => {
-                const idx = Number(link.getAttribute('data-slide-nav'));
-                link.className = idx === currentSlide
-                    ? 'slide-nav-link text-blue-400 font-semibold transition'
-                    : 'slide-nav-link text-gray-300 hover:text-blue-400 transition';
-            });
-        }
-
-        function stopBiodataTypewriter(restoreFullText = false) {
-            biodataTypingRunId += 1;
-            if (biodataTypingTimerIds.length) {
-                biodataTypingTimerIds.forEach((id) => clearTimeout(id));
-                biodataTypingTimerIds = [];
-            }
-            const items = Array.from(document.querySelectorAll('[data-typed-value]'));
-            items.forEach((el) => {
-                el.classList.remove('typing-cursor');
-                if (restoreFullText) {
-                    el.textContent = el.getAttribute('data-typed-value') || '';
-                }
-            });
         }
 
         function playBiodataTypewriter() {
@@ -1124,30 +945,32 @@
                 barWaveAnimFrameId = null;
             }
 
-            const totalDuration = 2600; // Durasi lambat per siklus
-            const staggerStep = 190; // Jeda antar batang (Ranked -> Roam)
+            winRateBarChart.data.datasets[0].data = winRateBarTargets.map(() => 0);
+            winRateBarChart.update('none');
+
             const startTime = performance.now();
-            const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+            const totalDuration = 2800; // Animasi lambat & halus
+            const staggerWindow = 900;  // Jedanya bertahap antar batang
+            const barDuration = totalDuration - staggerWindow;
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
             const step = (now) => {
-                const elapsed = now - startTime;
-                let allFinished = true;
+                if (!winRateBarChart) return;
 
-                const nextValues = winRateBarTargets.map((target, idx) => {
-                    const barElapsed = elapsed - idx * staggerStep;
-                    if (barElapsed <= 0) {
-                        allFinished = false;
-                        return 0;
-                    }
-                    const progress = Math.min(1, barElapsed / (totalDuration - staggerStep * 2));
-                    if (progress < 1) allFinished = false;
-                    return Number((target * easeInOutCubic(progress)).toFixed(2));
+                const elapsed = now - startTime;
+                let anyActive = false;
+
+                const nextData = winRateBarTargets.map((target, idx) => {
+                    const delay = (idx / Math.max(1, winRateBarTargets.length - 1)) * staggerWindow;
+                    const localProgress = Math.max(0, Math.min(1, (elapsed - delay) / barDuration));
+                    if (localProgress < 1) anyActive = true;
+                    return Number((target * easeOutCubic(localProgress)).toFixed(2));
                 });
 
-                winRateBarChart.data.datasets[0].data = nextValues;
+                winRateBarChart.data.datasets[0].data = nextData;
                 winRateBarChart.update('none');
 
-                if (!allFinished) {
+                if (anyActive) {
                     barWaveAnimFrameId = requestAnimationFrame(step);
                 } else {
                     winRateBarChart.data.datasets[0].data = [...winRateBarTargets];
@@ -1156,10 +979,114 @@
                 }
             };
 
-            winRateBarChart.data.datasets[0].data = winRateBarTargets.map(() => 0);
-            winRateBarChart.update('none');
             barWaveAnimFrameId = requestAnimationFrame(step);
         }
+
+        function goToSlide(targetIndex) {
+            const clamped = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+            if (clamped === currentSlide) {
+                if (mobileMenu) mobileMenu.classList.add('hidden');
+                return;
+            }
+
+            const panels = Array.from(document.querySelectorAll('.slide-panel'));
+            const prevPanel = panels[currentSlide];
+            const nextPanel = panels[clamped];
+            const glow = document.getElementById('horizon-glow');
+
+            if (leaveTimerId) clearTimeout(leaveTimerId);
+            if (glowTimerId) clearTimeout(glowTimerId);
+
+            panels.forEach((p, idx) => {
+                if (idx !== currentSlide && idx !== clamped) {
+                    p.classList.remove('is-active', 'is-leaving');
+                }
+            });
+
+            if (glow) {
+                glow.classList.add('is-rising');
+                glowTimerId = setTimeout(() => glow.classList.remove('is-rising'), 1150);
+            }
+
+            if (prevPanel) {
+                prevPanel.classList.remove('is-active');
+                prevPanel.classList.add('is-leaving');
+                leaveTimerId = setTimeout(() => {
+                    prevPanel.classList.remove('is-leaving');
+                }, 660);
+            }
+
+            if (nextPanel) {
+                nextPanel.classList.remove('is-leaving', 'is-active');
+                void nextPanel.offsetWidth;
+                nextPanel.classList.add('is-active');
+            }
+
+            currentSlide = clamped;
+            updateSlideControls();
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (currentSlide === 1) {
+                playBiodataTypewriter();
+            } else {
+                stopBiodataTypewriter(true);
+            }
+
+            if (currentSlide === 4) {
+                if (!chartsInitialized) {
+                    initCharts();
+                } else {
+                    replayChartsAnimation();
+                }
+            }
+        }
+
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % totalSlides);
+        }
+
+        function prevSlide() {
+            goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+        }
+
+        function updateSlideControls() {
+            const prevBtn = document.getElementById('prev-slide-btn');
+            const nextBtn = document.getElementById('next-slide-btn');
+            if (prevBtn) prevBtn.disabled = currentSlide === 0;
+            if (nextBtn) {
+                nextBtn.innerHTML = currentSlide === totalSlides - 1
+                    ? '<span>Kembali ke Awal</span><i class="fa-solid fa-rotate-left"></i>'
+                    : '<span>Slide Berikutnya</span><i class="fa-solid fa-chevron-right"></i>';
+            }
+
+            document.querySelectorAll('[data-dot]').forEach((dot) => {
+                const idx = Number(dot.getAttribute('data-dot'));
+                const isActive = idx === currentSlide;
+                dot.className = isActive
+                    ? 'h-2.5 w-7 rounded-full bg-amber-400 transition-all duration-500'
+                    : 'h-2.5 w-2.5 rounded-full bg-gray-600 hover:bg-gray-400 transition-all duration-500';
+            });
+
+            document.querySelectorAll('[data-slide-nav]').forEach((link) => {
+                const idx = Number(link.getAttribute('data-slide-nav'));
+                link.className = idx === currentSlide
+                    ? 'slide-nav-link text-blue-400 font-semibold transition'
+                    : 'slide-nav-link text-gray-300 hover:text-blue-400 transition';
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMabarModal();
+                closeLightbox();
+                return;
+            }
+            if (isModalOpen()) return;
+
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
 
         // Gestur swipe horizontal di seluruh halaman (touch + mouse drag, kecuali saat modal terbuka)
         let swipeStartX = 0;
