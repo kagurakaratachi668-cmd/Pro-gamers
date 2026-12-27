@@ -35,11 +35,10 @@ html
         }
     </script>
     <style>
-        /* Custom Scrollbar & Neon Glow Effects */
         body {
             background-color: #090d16;
             color: #f3f4f6;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.12), transparent 25%),
                 radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.12), transparent 25%);
         }
@@ -54,9 +53,6 @@ html
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .hero-bg {
-            background: linear-gradient(135deg, rgba(9, 13, 22, 0.92) 0%, rgba(17, 24, 39, 0.85) 100%);
-        }
     </style>
 </head>
 <body class="antialiased selection:bg-blue-500 selection:text-white">
@@ -65,37 +61,34 @@ html
     <nav class="fixed top-0 w-full z-50 glass-card border-b border-gray-800/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <a href="#" class="font-gaming font-bold text-lg sm:text-xl tracking-wider text-white flex items-center gap-2">
+                <a href="#home" class="font-gaming font-bold text-lg sm:text-xl tracking-wider text-white flex items-center gap-2">
                     <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-sm shadow-lg">
                         <i class="fa-solid fa-gamepad"></i>
                     </span>
                     <span>RYU<span class="text-blue-400">SENSEI</span></span>
                 </a>
-                
-                <!-- Desktop Menu -->
+
                 <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
                     <a href="#home" class="text-gray-300 hover:text-blue-400 transition">Beranda</a>
                     <a href="#about" class="text-gray-300 hover:text-blue-400 transition">Data Diri & Galeri</a>
                     <a href="#stats" class="text-gray-300 hover:text-blue-400 transition">Statistik MLBB</a>
                     <a href="#trophies" class="text-gray-300 hover:text-blue-400 transition">Trofi & Prestasi</a>
-                    <button onclick="openMabarModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-blue-500/25 transition transform hover:-translate-y-0.5">
+                    <button type="button" onclick="openMabarModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-blue-500/25 transition transform hover:-translate-y-0.5">
                         Ajak Mabar
                     </button>
                 </div>
 
-                <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-300 hover:bg-gray-800 focus:outline-none">
+                <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-lg text-gray-300 hover:bg-gray-800 focus:outline-none">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
             </div>
         </div>
-        <!-- Mobile Menu Dropdown -->
         <div id="mobile-menu" class="hidden md:hidden glass-card border-t border-gray-800 px-4 pt-2 pb-4 space-y-2">
             <a href="#home" class="block px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white">Beranda</a>
             <a href="#about" class="block px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white">Data Diri & Galeri</a>
             <a href="#stats" class="block px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white">Statistik MLBB</a>
             <a href="#trophies" class="block px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white">Trofi & Prestasi</a>
-            <button onclick="openMabarModal()" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold">
+            <button type="button" onclick="openMabarModal()" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold">
                 Ajak Mabar Sekarang
             </button>
         </div>
@@ -104,17 +97,16 @@ html
     <!-- Hero Section -->
     <section id="home" class="pt-28 pb-16 sm:pt-36 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <!-- Left Content -->
             <div class="lg:col-span-7 text-center lg:text-left space-y-6">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs sm:text-sm font-semibold">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Squad: SBR • Saburai Brothers</span>
                 </div>
-                
+
                 <h1 class="font-gaming text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
                     RAHMAT <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400">HIDAYAT</span>
                 </h1>
-                
+
                 <p class="text-lg sm:text-xl text-gray-300 font-medium">
                     IGN: <span class="text-white font-bold bg-gray-800/80 px-2.5 py-1 rounded-lg border border-gray-700">禪|•Ryu sensei</span>
                 </p>
@@ -123,46 +115,34 @@ html
                     "Walaupun rank belum Immortal, yang penting skill tetap solid, trofi aman, dan yang paling utama: <span class="text-amber-400 font-semibold not-italic">aku ganteng.</span>"
                 </blockquote>
 
-                <!-- Game ID Copy Card -->
                 <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                     <div class="flex items-center gap-3 px-4 py-3 rounded-xl glass-card border border-gray-700 w-full sm:w-auto justify-between">
                         <div class="text-left">
                             <p class="text-[11px] text-gray-400 uppercase tracking-wider">ID Mobile Legends</p>
                             <p id="mlbb-id" class="font-gaming font-bold text-white tracking-wider">720926408 (8868)</p>
                         </div>
-                        <button onclick="copyGameId()" class="p-2.5 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500 hover:text-white transition" title="Salin ID">
+                        <button type="button" onclick="copyGameId()" class="p-2.5 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500 hover:text-white transition" title="Salin ID">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                     </div>
-                    <button onclick="openMabarModal()" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-gray-900 font-bold shadow-lg shadow-amber-500/20 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <button type="button" onclick="openMabarModal()" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-gray-900 font-bold shadow-lg shadow-amber-500/20 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-swords"></i>
                         <span>Gas Mabar Ranked</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Right Image / Avatar Card -->
             <div class="lg:col-span-5 flex justify-center">
                 <div class="relative w-72 sm:w-80">
-                    <!-- Decorative Glowing Ring -->
                     <div class="absolute -inset-1.5 bg-gradient-to-tr from-blue-600 via-purple-600 to-amber-500 rounded-3xl blur opacity-40 animate-pulse"></div>
-                    
                     <div class="relative rounded-3xl overflow-hidden glass-card border border-gray-700 shadow-2xl">
-                        <!-- Profile Photo with Graceful Fallback -->
-                        <img 
+                        <img
                             id="hero-avatar-img"
-                            src="1798358551077.jpg" 
-                            alt="Rahmat Hidayat - King of Spirit" 
+                            src="1798358551077.jpg"
+                            alt="Rahmat Hidayat - King of Spirit"
                             class="w-full h-96 object-cover object-center"
-                            onerror="this.onerror=null; this.src='https://placehold.co/400x500/111827/3b82f6?text=Rahmat+Hidayat%0AKlik+Ganti+Foto';"
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x500/111827/3b82f6?text=Rahmat+Hidayat%0AKing+of+Spirit';"
                         >
-                        <!-- Tombol Ganti Foto Cepat -->
-                        <label class="absolute top-3 right-3 z-10 cursor-pointer px-3 py-1.5 rounded-xl bg-gray-950/80 hover:bg-blue-600 text-white text-xs font-semibold border border-white/15 backdrop-blur-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-camera"></i>
-                            <span>Ganti Foto</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="previewImage(event, 'hero-avatar-img')">
-                        </label>
-                        <!-- Bottom Overlay Info -->
                         <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gray-950 via-gray-950/90 to-transparent p-5">
                             <div class="flex items-center justify-between">
                                 <div>
@@ -183,7 +163,7 @@ html
         </div>
     </section>
 
-    <!-- Data Diri & Galeri Profil Pribadi Section -->
+    <!-- Data Diri & Galeri -->
     <section id="about" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div class="text-center mb-12">
             <h2 class="font-gaming text-2xl sm:text-3xl font-bold text-white">
@@ -193,7 +173,6 @@ html
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Kartu Biodata / Data Diri -->
             <div class="lg:col-span-5 glass-card rounded-3xl p-6 border border-gray-800 space-y-5">
                 <div class="flex items-center gap-3 pb-4 border-b border-gray-800">
                     <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
@@ -235,30 +214,15 @@ html
                 </div>
             </div>
 
-            <!-- Grid Galeri Foto Pribadi -->
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Banner Info Upload Foto Lokal -->
-                <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-info text-amber-400 text-base"></i>
-                        <span>Foto lokal tidak muncul di preview? Klik <strong>Ganti Foto</strong> di tiap kartu untuk memuat foto langsung dari perangkat Anda.</span>
-                    </div>
-                </div>
-
-                <!-- Foto 1: Sunset Vibes -->
                 <div class="sm:col-span-2 group relative rounded-3xl overflow-hidden glass-card border border-gray-800 shadow-xl">
-                    <img 
+                    <img
                         id="gallery-img-1"
-                        src="20240305_081955_044.jpg" 
-                        alt="Rahmat Hidayat - Menikmati Senja" 
+                        src="20240305_081955_044.jpg"
+                        alt="Rahmat Hidayat - Menikmati Senja"
                         class="w-full h-64 sm:h-72 object-cover object-center transition duration-500 group-hover:scale-105"
                         onerror="this.onerror=null; this.src='https://placehold.co/800x450/111827/f59e0b?text=Golden+Hour+Vibes';"
                     >
-                    <label class="absolute top-3 right-3 z-10 cursor-pointer px-3 py-1.5 rounded-xl bg-gray-950/80 hover:bg-amber-500 hover:text-gray-950 text-white text-xs font-semibold border border-white/15 backdrop-blur-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-upload"></i>
-                        <span>Ganti Foto</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="previewImage(event, 'gallery-img-1')">
-                    </label>
                     <div class="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-transparent to-transparent flex items-end p-5 pointer-events-none">
                         <div>
                             <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold border border-amber-500/30">Golden Hour</span>
@@ -268,20 +232,14 @@ html
                     </div>
                 </div>
 
-                <!-- Foto 2: King of Spirit (Pantai) -->
                 <div class="group relative rounded-3xl overflow-hidden glass-card border border-gray-800 shadow-xl">
-                    <img 
+                    <img
                         id="gallery-img-2"
-                        src="IMG_20240305_070249.jpg" 
-                        alt="Rahmat Hidayat - King of Spirit di Pantai" 
+                        src="IMG_20240305_070249.jpg"
+                        alt="Rahmat Hidayat - King of Spirit di Pantai"
                         class="w-full h-80 object-cover object-center transition duration-500 group-hover:scale-105"
                         onerror="this.onerror=null; this.src='https://placehold.co/400x500/111827/3b82f6?text=King+Of+Spirit';"
                     >
-                    <label class="absolute top-3 right-3 z-10 cursor-pointer px-3 py-1.5 rounded-xl bg-gray-950/80 hover:bg-blue-600 text-white text-xs font-semibold border border-white/15 backdrop-blur-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-upload"></i>
-                        <span>Ganti Foto</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="previewImage(event, 'gallery-img-2')">
-                    </label>
                     <div class="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-transparent to-transparent flex items-end p-5 pointer-events-none">
                         <div>
                             <span class="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[11px] font-bold border border-blue-500/30">King of Spirit</span>
@@ -291,20 +249,14 @@ html
                     </div>
                 </div>
 
-                <!-- Foto 3: Close-up Selfie -->
                 <div class="group relative rounded-3xl overflow-hidden glass-card border border-gray-800 shadow-xl">
-                    <img 
+                    <img
                         id="gallery-img-3"
-                        src="IMG_20240229_060618.jpg" 
-                        alt="Rahmat Hidayat - Pose Ganteng" 
+                        src="IMG_20240229_060618.jpg"
+                        alt="Rahmat Hidayat - Pose Ganteng"
                         class="w-full h-80 object-cover object-top transition duration-500 group-hover:scale-105"
                         onerror="this.onerror=null; this.src='https://placehold.co/400x500/111827/8b5cf6?text=Rahmat+Hidayat';"
                     >
-                    <label class="absolute top-3 right-3 z-10 cursor-pointer px-3 py-1.5 rounded-xl bg-gray-950/80 hover:bg-purple-600 text-white text-xs font-semibold border border-white/15 backdrop-blur-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-upload"></i>
-                        <span>Ganti Foto</span>
-                        <input type="file" accept="image/*" class="hidden" onchange="previewImage(event, 'gallery-img-3')">
-                    </label>
                     <div class="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-transparent to-transparent flex items-end p-5 pointer-events-none">
                         <div>
                             <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[11px] font-bold border border-purple-500/30">Si Ganteng</span>
@@ -317,7 +269,7 @@ html
         </div>
     </section>
 
-    <!-- MLBB Stats Section -->
+    <!-- MLBB Stats -->
     <section id="stats" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div class="text-center mb-12">
             <h2 class="font-gaming text-2xl sm:text-3xl font-bold text-white">
@@ -326,9 +278,7 @@ html
             <p class="text-gray-400 mt-2 text-sm sm:text-base">Bukti konsistensi di Land of Dawn (Walau belum Immo, yang penting ganteng 😎)</p>
         </div>
 
-        <!-- Key Stats Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
-            <!-- Stat 1: Highest Rank -->
             <div class="glass-card rounded-2xl p-5 text-center border-t-2 border-amber-500 gold-glow">
                 <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-2xl">
                     <i class="fa-solid fa-crown"></i>
@@ -338,7 +288,6 @@ html
                 <p class="text-amber-400 text-sm font-semibold mt-0.5"><i class="fa-solid fa-star text-xs"></i> 65 Bintang</p>
             </div>
 
-            <!-- Stat 2: Total Matches -->
             <div class="glass-card rounded-2xl p-5 text-center border-t-2 border-blue-500">
                 <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-2xl">
                     <i class="fa-solid fa-khanda"></i>
@@ -348,7 +297,6 @@ html
                 <p class="text-blue-400 text-sm font-semibold mt-0.5">Match Veteran</p>
             </div>
 
-            <!-- Stat 3: Collector -->
             <div class="glass-card rounded-2xl p-5 text-center border-t-2 border-purple-500">
                 <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-2xl">
                     <i class="fa-solid fa-gem"></i>
@@ -358,7 +306,6 @@ html
                 <p class="text-purple-400 text-sm font-semibold mt-0.5">Titan Level 1</p>
             </div>
 
-            <!-- Stat 4: Popularity -->
             <div class="glass-card rounded-2xl p-5 text-center border-t-2 border-pink-500">
                 <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center text-2xl">
                     <i class="fa-solid fa-heart"></i>
@@ -369,7 +316,6 @@ html
             </div>
         </div>
 
-        <!-- Profile Screenshot Showcase -->
         <div class="glass-card rounded-3xl p-4 sm:p-6 border border-gray-800">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-2">
                 <div>
@@ -382,26 +328,17 @@ html
                 </span>
             </div>
             <div class="rounded-2xl overflow-hidden border border-gray-700/80 bg-gray-900">
-                <img 
+                <img
                     id="mlbb-profile-img"
-                    src="game_Screenshot_20261227-201346.jpg" 
-                    alt="Profil Mobile Legends 禪|•Ryu sensei" 
+                    src="game_Screenshot_20261227-201346.jpg"
+                    alt="Profil Mobile Legends 禪|•Ryu sensei"
                     class="w-full h-auto object-cover"
                     onerror="this.onerror=null; this.src='https://placehold.co/1200x550/111827/f59e0b?text=MLBB+Profile%0AMythical+Glory+65+Stars';"
                 >
             </div>
-            <div class="mt-3 flex justify-end">
-                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-gray-800 hover:bg-blue-600 text-white text-xs font-semibold border border-gray-700 transition flex items-center gap-2">
-                    <i class="fa-solid fa-image"></i>
-                    <span>Ganti Screenshot Profil MLBB</span>
-                    <input type="file" accept="image/*" class="hidden" onchange="previewImage(event, 'mlbb-profile-img')">
-                </label>
-            </div>
         </div>
 
-        <!-- Diagram Persentase Kemenangan & Win Rate -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-10">
-            <!-- Diagram Donat: Win Rate Keseluruhan -->
             <div class="lg:col-span-5 glass-card rounded-3xl p-6 border border-gray-800 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
@@ -431,7 +368,6 @@ html
                 </div>
             </div>
 
-            <!-- Diagram Batang: Win Rate per Mode / Role -->
             <div class="lg:col-span-7 glass-card rounded-3xl p-6 border border-gray-800 flex flex-col justify-between">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
@@ -454,6 +390,48 @@ html
         </div>
     </section>
 
+    <!-- Trofi & Prestasi -->
+    <section id="trophies" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="font-gaming text-2xl sm:text-3xl font-bold text-white">
+                TROFI & <span class="text-amber-400">PRESTASI</span>
+            </h2>
+            <p class="text-gray-400 mt-2 text-sm sm:text-base">Pencapaian squad, koleksi skin, dan rekam jejak kompetitif</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card rounded-3xl p-6 border border-amber-500/30 gold-glow space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">Mythical Glory 65★</h3>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    Menembus puncak Glory bersama rotasi mid-lane yang konsisten dan disiplin objektif.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border border-blue-500/30 space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-people-group"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">SBR • Saburai Brothers</h3>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    Solid dalam scrim komunitas maupun mabar santai lintas role di wilayah Lampung.
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border border-purple-500/30 space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">Kolektor Ahli I</h3>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    Apresiasi lemari skin dan emblem matang dengan lebih dari 7.600 pertandingan tercatat.
+                </p>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer class="border-t border-gray-800/80 py-10 px-4 text-center">
         <p class="font-gaming font-bold text-white tracking-wider">RAHMAT HIDAYAT <span class="text-blue-400">| 禪|•Ryu sensei</span></p>
@@ -465,7 +443,7 @@ html
         <div class="glass-card rounded-3xl max-w-md w-full p-6 border border-gray-700 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-gaming font-bold text-xl text-white">AJAK MABAR</h3>
-                <button onclick="closeMabarModal()" class="text-gray-400 hover:text-white p-1">
+                <button type="button" onclick="closeMabarModal()" aria-label="Tutup modal" class="text-gray-400 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -477,41 +455,61 @@ html
                     <p class="text-xs text-gray-400">IGN: 禪|•Ryu sensei</p>
                     <p class="font-gaming font-bold text-lg text-amber-400">720926408 (8868)</p>
                 </div>
-                <button onclick="copyGameId()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+                <button type="button" onclick="copyGameId()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
                     Salin ID
                 </button>
             </div>
-            <button onclick="closeMabarModal()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold transition">
+            <button type="button" onclick="closeMabarModal()" class="w-full py-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold transition">
                 Tutup
             </button>
         </div>
     </div>
 
-    <!-- Custom Toast Notification (No alert!) -->
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold shadow-xl text-sm transition-all">
-        <i class="fa-solid fa-circle-check"></i>
-        <span>ID 720926408 (8868) berhasil disalin!</span>
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">ID 720926408 (8868) berhasil disalin!</span>
     </div>
 
-    <!-- Pemutar Musik Latar Mengambang -->
-    <audio id="bg-music" loop preload="auto">
+    <!-- Musik Latar -->
+    <audio id="bg-music" loop preload="metadata">
         <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg">
     </audio>
-    <button id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full glass-card border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition transform hover:-translate-y-0.5" title="Putar / Jeda Musik">
+    <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full glass-card border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition transform hover:-translate-y-0.5" title="Putar / Jeda Musik">
         <i id="music-icon" class="fa-solid fa-music text-blue-400"></i>
         <span id="music-label" class="text-xs font-semibold tracking-wide">Putar Musik</span>
     </button>
 
-    <!-- Interactive JavaScript -->
     <script>
-        // Kontrol Pemutar Musik Latar
+        let toastTimeoutId = null;
+
+        function showToast(message, variant = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMessage || !toastIcon) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('bg-emerald-600', 'bg-rose-600');
+            toast.classList.add(variant === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+            toastIcon.className = variant === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
         function toggleMusic() {
             const audio = document.getElementById('bg-music');
             const icon = document.getElementById('music-icon');
             const label = document.getElementById('music-label');
             const btn = document.getElementById('music-toggle-btn');
-
-            if (!audio) return;
+            if (!audio || !icon || !label || !btn) return;
 
             if (audio.paused) {
                 audio.play().then(() => {
@@ -521,6 +519,7 @@ html
                     btn.classList.remove('border-blue-500/40');
                 }).catch((err) => {
                     console.error('Gagal memutar musik:', err);
+                    showToast('File musik lokal tidak ditemukan atau diblokir browser.', 'error');
                 });
             } else {
                 audio.pause();
@@ -531,164 +530,152 @@ html
             }
         }
 
-        // Toggle Mobile Menu
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
-        mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
-
-        // Preview foto langsung dari perangkat user tanpa reload
-        function previewImage(event, targetId) {
-            try {
-                const file = event.target.files && event.target.files[0];
-                if (!file) return;
-                const img = document.getElementById(targetId);
-                if (!img) return;
-                const objectUrl = URL.createObjectURL(file);
-                img.src = objectUrl;
-            } catch (err) {
-                console.error('Gagal memuat pratinjau foto:', err);
-            }
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            mobileMenu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
         }
 
-        // Copy Game ID using execCommand (iframe friendly)
-        function copyGameId() {
+        async function copyGameId() {
             const idText = '720926408 (8868)';
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(idText);
+                    showToast(`ID ${idText} berhasil disalin!`);
+                    return;
+                }
+            } catch (_) {}
+
             const tempInput = document.createElement('textarea');
             tempInput.value = idText;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
             document.body.appendChild(tempInput);
             tempInput.select();
             try {
-                document.execCommand('copy');
-                showToast();
+                const copied = document.execCommand('copy');
+                showToast(copied ? `ID ${idText} berhasil disalin!` : `Salin ID secara manual: ${idText}`, copied ? 'success' : 'error');
             } catch (err) {
                 console.error('Gagal menyalin ID:', err);
+                showToast('Gagal menyalin ID.', 'error');
+            } finally {
+                document.body.removeChild(tempInput);
             }
-            document.body.removeChild(tempInput);
         }
 
-        // Show Custom Toast Notification
-        function showToast() {
-            const toast = document.getElementById('toast');
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2500);
-        }
-
-        // Modal Controls
         const mabarModal = document.getElementById('mabar-modal');
         function openMabarModal() {
+            if (!mabarModal) return;
             mabarModal.classList.remove('hidden');
             mabarModal.classList.add('flex');
-            mobileMenu.classList.add('hidden');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
         }
         function closeMabarModal() {
+            if (!mabarModal) return;
             mabarModal.classList.add('hidden');
             mabarModal.classList.remove('flex');
         }
-
-        // Close modal when clicking outside card
-        mabarModal.addEventListener('click', (e) => {
-            if (e.target === mabarModal) {
-                closeMabarModal();
-            }
+        if (mabarModal) {
+            mabarModal.addEventListener('click', (e) => {
+                if (e.target === mabarModal) closeMabarModal();
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMabarModal();
         });
 
-        // Inisialisasi Diagram Win Rate menggunakan Chart.js
         document.addEventListener('DOMContentLoaded', () => {
-            // 1. Diagram Donat - Persentase Kemenangan Keseluruhan
-            const doughnutCtx = document.getElementById('winRateDoughnut').getContext('2d');
-            new Chart(doughnutCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Menang', 'Kalah'],
-                    datasets: [{
-                        data: [4440, 3162],
-                        backgroundColor: [
-                            'rgba(16, 185, 129, 0.9)', // Emerald
-                            'rgba(244, 63, 94, 0.75)'  // Rose
-                        ],
-                        borderColor: '#111827',
-                        borderWidth: 4,
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '74%',
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0f172a',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#cbd5e1',
-                            borderColor: 'rgba(255,255,255,0.1)',
-                            borderWidth: 1,
-                            padding: 10
-                        }
-                    }
-                }
-            });
-
-            // 2. Diagram Batang - Win Rate per Role & Mode
-            const barCtx = document.getElementById('winRateBar').getContext('2d');
-            new Chart(barCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['Ranked', 'Classic', 'Mage', 'Fighter', 'Jungler', 'Roam'],
-                    datasets: [{
-                        label: 'Win Rate (%)',
-                        data: [59.8, 56.5, 64.2, 57.0, 61.4, 54.8],
-                        backgroundColor: [
-                            'rgba(59, 130, 246, 0.85)',
-                            'rgba(139, 92, 246, 0.85)',
-                            'rgba(245, 158, 11, 0.9)',
-                            'rgba(16, 185, 129, 0.85)',
-                            'rgba(236, 72, 153, 0.85)',
-                            'rgba(14, 165, 233, 0.85)'
-                        ],
-                        borderRadius: 10,
-                        borderSkipped: false,
-                        barPercentage: 0.65
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0f172a',
-                            callbacks: {
-                                label: (context) => ` Win Rate: ${context.raw}%`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.06)'
-                            },
-                            ticks: {
-                                color: '#9ca3af',
-                                callback: (value) => value + '%'
-                            }
+            if (typeof Chart === 'undefined') return;
+            try {
+                const doughnutCanvas = document.getElementById('winRateDoughnut');
+                if (doughnutCanvas) {
+                    new Chart(doughnutCanvas.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Menang', 'Kalah'],
+                            datasets: [{
+                                data: [4440, 3162],
+                                backgroundColor: ['rgba(16, 185, 129, 0.9)', 'rgba(244, 63, 94, 0.75)'],
+                                borderColor: '#111827',
+                                borderWidth: 4,
+                                hoverOffset: 6
+                            }]
                         },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#d1d5db' }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '74%',
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    titleColor: '#f8fafc',
+                                    bodyColor: '#cbd5e1',
+                                    borderColor: 'rgba(255,255,255,0.1)',
+                                    borderWidth: 1,
+                                    padding: 10
+                                }
+                            }
                         }
-                    }
+                    });
                 }
-            });
+
+                const barCanvas = document.getElementById('winRateBar');
+                if (barCanvas) {
+                    new Chart(barCanvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Ranked', 'Classic', 'Mage', 'Fighter', 'Jungler', 'Roam'],
+                            datasets: [{
+                                label: 'Win Rate (%)',
+                                data: [59.8, 56.5, 64.2, 57.0, 61.4, 54.8],
+                                backgroundColor: [
+                                    'rgba(59, 130, 246, 0.85)',
+                                    'rgba(139, 92, 246, 0.85)',
+                                    'rgba(245, 158, 11, 0.9)',
+                                    'rgba(16, 185, 129, 0.85)',
+                                    'rgba(236, 72, 153, 0.85)',
+                                    'rgba(14, 165, 233, 0.85)'
+                                ],
+                                borderRadius: 10,
+                                borderSkipped: false,
+                                barPercentage: 0.65
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#0f172a',
+                                    callbacks: { label: (context) => ` Win Rate: ${context.raw}%` }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                                    ticks: { color: '#9ca3af', callback: (value) => value + '%' }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { color: '#d1d5db' }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('Gagal menginisialisasi Chart.js:', err);
+            }
         });
     </script>
 </body>
 </html>
+```
