@@ -494,6 +494,14 @@
             animation: loaderPulseRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
+        @keyframes fallbackBarFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .preloader-bar-css-fallback {
+            animation: fallbackBarFill 5s linear forwards;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .slow-reveal,
             .hero-slow-in,
@@ -550,11 +558,89 @@
                     <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden border border-white/15">
-                    <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+                    <div id="preloader-bar" class="preloader-bar-css-fallback h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400"></div>
                 </div>
             </div>
+
+            <button
+                type="button"
+                id="preloader-force-enter"
+                onclick="window.__dismissPreloader && window.__dismissPreloader()"
+                class="hidden w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 border border-white/15 transition"
+            >
+                Masuk ke Portofolio
+            </button>
         </div>
     </div>
+
+    <!-- Inline Preloader Runner (Anti-Freeze di GitHub Pages / WebView) -->
+    <script>
+        (function () {
+            const DURATION = 5000;
+            const start = Date.now();
+            let done = false;
+
+            function setUI(pct, text) {
+                const p = Math.max(0, Math.min(100, Math.round(pct)));
+                const bar = document.getElementById('preloader-bar');
+                const label = document.getElementById('preloader-percent-video');
+                const status = document.getElementById('preloader-status-text');
+                if (bar) {
+                    bar.classList.remove('preloader-bar-css-fallback');
+                    bar.style.width = p + '%';
+                }
+                if (label) label.textContent = p + '%';
+                if (status && text) status.textContent = text;
+            }
+
+            function finish() {
+                if (done) return;
+                done = true;
+                clearInterval(timer);
+                setUI(100, 'Siap!');
+                const vid = document.getElementById('preloader-video');
+                if (vid) {
+                    try { vid.pause(); vid.muted = true; } catch (_) {}
+                }
+                const wrap = document.getElementById('preloader-progress-wrap');
+                if (wrap) wrap.style.display = 'none';
+                const pre = document.getElementById('page-preloader');
+                if (pre) {
+                    pre.classList.add('is-done');
+                    pre.style.display = 'none';
+                    pre.style.pointerEvents = 'none';
+                }
+            }
+
+            window.__dismissPreloader = finish;
+
+            const vid = document.getElementById('preloader-video');
+            if (vid) {
+                try {
+                    const pr = vid.play();
+                    if (pr && pr.catch) pr.catch(function () {});
+                } catch (_) {}
+            }
+
+            const timer = setInterval(function () {
+                if (done) return;
+                const elapsed = Date.now() - start;
+                const pct = (elapsed / DURATION) * 100;
+                const txt = pct < 45 ? 'Mobile Legends Loading...' : pct < 85 ? 'Menyiapkan arsip & statistik...' : 'Hampir selesai...';
+                setUI(pct, txt);
+
+                if (elapsed >= DURATION + 1000) {
+                    const btn = document.getElementById('preloader-force-enter');
+                    if (btn) btn.classList.remove('hidden');
+                }
+                if (elapsed >= DURATION) {
+                    finish();
+                }
+            }, 80);
+
+            setTimeout(finish, DURATION + 1500);
+        })();
+    </script>
 
     <!-- Floating Capsule Navigation Bar -->
     <header class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-2xl">
@@ -1196,7 +1282,6 @@
     <script>
         const COMMENTS_KEY = 'ryu_sensei_portfolio_comments_v1';
         const SPEED_KEY = 'ryu_sensei_motion_speed_v1';
-        const PRELOADER_DURATION_MS = 5000;
         const winRateBarTargets = [59.8, 56.5, 64.2, 57.0, 61.4, 54.8];
 
         const defaultComments = [
@@ -1229,9 +1314,6 @@
         let mouseSwipeStartX = 0;
         let mouseSwipeStartY = 0;
         let isMouseSwiping = false;
-        let preloaderRafId = null;
-        let preloaderFallbackTimeoutId = null;
-        let preloaderDismissed = false;
 
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
@@ -1346,77 +1428,6 @@
             try { localStorage.setItem(SPEED_KEY, isUltraSlow ? 'ultra' : 'slow'); } catch (_) {}
             showToast(isUltraSlow ? 'Mode transisi: Sangat Lambat' : 'Mode transisi: Lambat');
             animateBarChartSlow();
-        }
-
-        /* ==================== PRELOADER CONTROLLER (5 DETIK) ==================== */
-        function updatePreloaderProgress(pct, statusText) {
-            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-            const bar = document.getElementById('preloader-bar');
-            const pctVideo = document.getElementById('preloader-percent-video');
-            const statusEl = document.getElementById('preloader-status-text');
-            if (bar) bar.style.width = `${clamped}%`;
-            if (pctVideo) pctVideo.textContent = `${clamped}%`;
-            if (statusEl && statusText) statusEl.textContent = statusText;
-        }
-
-        function dismissPreloader() {
-            if (preloaderDismissed) return;
-            preloaderDismissed = true;
-            if (preloaderRafId) cancelAnimationFrame(preloaderRafId);
-            if (preloaderFallbackTimeoutId) clearTimeout(preloaderFallbackTimeoutId);
-
-            updatePreloaderProgress(100, 'Siap!');
-            const preloader = document.getElementById('page-preloader');
-            const progressWrap = document.getElementById('preloader-progress-wrap');
-            const video = document.getElementById('preloader-video');
-
-            if (video) {
-                try {
-                    video.pause();
-                    video.muted = true;
-                } catch (_) {}
-            }
-            if (progressWrap) progressWrap.style.display = 'none';
-            if (preloader) {
-                preloader.classList.add('is-done');
-                preloader.style.pointerEvents = 'none';
-                preloader.style.display = 'none';
-            }
-        }
-
-        function initPreloader() {
-            const video = document.getElementById('preloader-video');
-            const startTime = performance.now();
-
-            updatePreloaderProgress(0, 'Mobile Legends Loading...');
-
-            if (video) {
-                const playPromise = video.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => {});
-                }
-            }
-
-            const tick = (now) => {
-                if (preloaderDismissed) return;
-                const elapsed = now - startTime;
-                const pct = Math.min(100, (elapsed / PRELOADER_DURATION_MS) * 100);
-                const status = pct < 45
-                    ? 'Mobile Legends Loading...'
-                    : pct < 85
-                        ? 'Menyiapkan arsip & statistik...'
-                        : 'Hampir selesai...';
-                updatePreloaderProgress(pct, status);
-
-                if (elapsed >= PRELOADER_DURATION_MS) {
-                    dismissPreloader();
-                    return;
-                }
-                preloaderRafId = requestAnimationFrame(tick);
-            };
-
-            preloaderRafId = requestAnimationFrame(tick);
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, PRELOADER_DURATION_MS + 350);
         }
 
         /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
@@ -1874,6 +1885,4 @@
             if (count) count.textContent = String(comments.length);
             if (!list) return;
 
-            list.innerHTML = comments.map((item) => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <div cl
+            list
