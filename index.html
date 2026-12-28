@@ -470,6 +470,13 @@
             visibility: hidden;
             pointer-events: none;
         }
+        @keyframes preloaderBarFill4s {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        #preloader-bar.is-animating {
+            animation: preloaderBarFill4s 4s linear forwards;
+        }
         @keyframes loaderPulseRing {
             0% {
                 transform: scale(0.92);
@@ -536,7 +543,7 @@
                     <span id="preloader-percent" class="text-amber-300 tabular-nums">0%</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden border border-white/15">
-                    <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+                    <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400"></div>
                 </div>
             </div>
         </div>
@@ -615,7 +622,7 @@
                             id="home-user-photo"
                             src="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
                             alt="Rahmat Hidayat — King of Spirit"
-                            onerror="this.onerror=null; this.src='https://placehold.co/640x860/0f172a/f59e0b?text=Ryu+sensei';"
+                            onerror="this.onerror=null; this.src='1798358551077.jpg';"
                             onclick="openLightbox(this.src, 'Rahmat Hidayat — King of Spirit')"
                             class="w-full h-[380px] sm:h-[430px] object-cover object-center cursor-pointer transition-transform duration-700 hover:scale-[1.03]"
                         />
@@ -1214,9 +1221,11 @@
         let mouseSwipeStartX = 0;
         let mouseSwipeStartY = 0;
         let isMouseSwiping = false;
-        let preloaderIntervalId = null;
+        let preloaderRafId = null;
+        let preloaderDoneTimeoutId = null;
         let preloaderFallbackTimeoutId = null;
         let preloaderDismissed = false;
+        let preloaderStarted = false;
 
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
@@ -1335,10 +1344,8 @@
 
         function updatePreloaderProgress(pct, statusText) {
             const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-            const bar = document.getElementById('preloader-bar');
             const pctEl = document.getElementById('preloader-percent');
             const statusEl = document.getElementById('preloader-status-text');
-            if (bar) bar.style.width = `${clamped}%`;
             if (pctEl) pctEl.textContent = `${clamped}%`;
             if (statusEl && statusText) statusEl.textContent = statusText;
         }
@@ -1346,10 +1353,17 @@
         function dismissPreloader() {
             if (preloaderDismissed) return;
             preloaderDismissed = true;
-            if (preloaderIntervalId) clearInterval(preloaderIntervalId);
+            if (preloaderRafId) cancelAnimationFrame(preloaderRafId);
+            if (preloaderDoneTimeoutId) clearTimeout(preloaderDoneTimeoutId);
             if (preloaderFallbackTimeoutId) clearTimeout(preloaderFallbackTimeoutId);
 
             updatePreloaderProgress(100, 'Siap!');
+            const bar = document.getElementById('preloader-bar');
+            if (bar) {
+                bar.classList.remove('is-animating');
+                bar.style.width = '100%';
+            }
+
             const preloader = document.getElementById('page-preloader');
             if (preloader) {
                 preloader.classList.add('is-done');
@@ -1364,17 +1378,24 @@
         }
 
         function initPreloader() {
+            if (preloaderStarted || preloaderDismissed) return;
+            preloaderStarted = true;
+
             const totalDurationMs = 4000;
-            const tickMs = 100;
-            const totalTicks = totalDurationMs / tickMs;
-            let tick = 0;
+            const startTime = performance.now();
+            const bar = document.getElementById('preloader-bar');
 
-            updatePreloaderProgress(0, 'Menyiapkan arsip & statistik...');
+            if (bar) {
+                bar.style.width = '0%';
+                bar.classList.remove('is-animating');
+                void bar.offsetWidth;
+                bar.classList.add('is-animating');
+            }
 
-            preloaderIntervalId = setInterval(() => {
+            const tick = (now) => {
                 if (preloaderDismissed) return;
-                tick += 1;
-                const progress = Math.min(100, (tick / totalTicks) * 100);
+                const elapsed = now - startTime;
+                const progress = Math.min(100, (elapsed / totalDurationMs) * 100);
                 const statusText =
                     progress < 40
                         ? 'Menyiapkan arsip & statistik...'
@@ -1386,14 +1407,14 @@
 
                 updatePreloaderProgress(progress, statusText);
 
-                if (tick >= totalTicks) {
-                    clearInterval(preloaderIntervalId);
-                    preloaderIntervalId = null;
-                    setTimeout(dismissPreloader, 150);
+                if (progress < 100) {
+                    preloaderRafId = requestAnimationFrame(tick);
                 }
-            }, tickMs);
+            };
 
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, totalDurationMs + 600);
+            preloaderRafId = requestAnimationFrame(tick);
+            preloaderDoneTimeoutId = setTimeout(dismissPreloader, totalDurationMs + 150);
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, totalDurationMs + 1200);
         }
 
         function syncFolderExtractionUI() {
@@ -1879,4 +1900,122 @@
         let revealObserver;
         function observeReveals() {
             if (!revealObserver) {
-                revealObserver = new IntersectionObserver
+                revealObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: '0px 0px -15px 0px' });
+            }
+            const currentSection = document.getElementById(deckOrder[currentDeckIndex]);
+            if (currentSection) {
+                currentSection.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => {
+                    el.classList.add('is-visible');
+                });
+            }
+            document.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => revealObserver.observe(el));
+        }
+
+        function isAnyModalOpen() {
+            const mabar = document.getElementById('mabar-modal');
+            const lightbox = document.getElementById('lightbox-modal');
+            const portal = document.getElementById('paper-portal-overlay');
+            return Boolean(
+                (mabar && mabar.classList.contains('flex')) ||
+                (lightbox && lightbox.classList.contains('flex')) ||
+                (portal && portal.classList.contains('is-active'))
+            );
+        }
+
+        function isSwipeIgnoredTarget(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            return Boolean(target.closest('button, a, input, textarea, select, canvas, header, #slide-dock, #music-toggle-btn'));
+        }
+
+        document.addEventListener('touchstart', (e) => {
+            if (isAnyModalOpen() || isSwipeIgnoredTarget(e.target) || !e.touches || !e.touches.length) return;
+            touchSwipeStartX = e.touches[0].clientX;
+            touchSwipeStartY = e.touches[0].clientY;
+            isTouchSwiping = true;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!isTouchSwiping || !e.changedTouches || !e.changedTouches.length) return;
+            isTouchSwiping = false;
+            const dx = e.changedTouches[0].clientX - touchSwipeStartX;
+            const dy = e.changedTouches[0].clientY - touchSwipeStartY;
+            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                if (dx < 0) nextDeckSlide();
+                else prevDeckSlide();
+            }
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || isAnyModalOpen() || isSwipeIgnoredTarget(e.target)) return;
+            mouseSwipeStartX = e.clientX;
+            mouseSwipeStartY = e.clientY;
+            isMouseSwiping = true;
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isMouseSwiping) return;
+            isMouseSwiping = false;
+            const dx = e.clientX - mouseSwipeStartX;
+            const dy = e.clientY - mouseSwipeStartY;
+            if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                if (dx < 0) nextDeckSlide();
+                else prevDeckSlide();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMabarModal();
+                closeLightbox();
+                return;
+            }
+            if (isAnyModalOpen()) return;
+            const activeTag = document.activeElement && document.activeElement.tagName;
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight') nextDeckSlide();
+            if (e.key === 'ArrowLeft') prevDeckSlide();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const parallax = document.getElementById('hero-parallax');
+            if (!parallax || currentDeckIndex !== 0) return;
+            const x = (e.clientX / window.innerWidth - 0.5) * -18;
+            const y = (e.clientY / window.innerHeight - 0.5) * -14;
+            parallax.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        });
+
+        function bootApp() {
+            try {
+                const savedSpeed = localStorage.getItem(SPEED_KEY);
+                if (savedSpeed === 'ultra') {
+                    isUltraSlow = true;
+                    document.body.classList.add('motion-ultra-slow');
+                    const btn = document.getElementById('speed-toggle');
+                    if (btn) btn.textContent = 'Sangat Lambat';
+                }
+            } catch (_) {}
+
+            initPreloader();
+            loadComments();
+            switchPortfolioTab('stats');
+            updateActiveNav('home');
+            updateSlideDock();
+            revealSectionItems(document.getElementById('home'));
+            observeReveals();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+    </script>
+</body>
+</html>
