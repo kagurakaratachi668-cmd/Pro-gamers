@@ -545,7 +545,7 @@
             <button
                 type="button"
                 id="preloader-audio-btn"
-                onclick="window.togglePreloaderAudio && window.togglePreloaderAudio()"
+                onclick="togglePreloaderAudio()"
                 class="px-4 py-2 rounded-full bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-xs font-bold border border-amber-200/40 backdrop-blur-md transition cursor-pointer"
             >
                 <i id="preloader-audio-icon" class="fa-solid fa-volume-xmark mr-1"></i>
@@ -554,7 +554,7 @@
             <button
                 type="button"
                 id="preloader-skip-btn"
-                onclick="window.skipPreloaderVideo && window.skipPreloaderVideo()"
+                onclick="skipPreloaderVideo()"
                 class="px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition cursor-pointer"
             >
                 Lewati <i class="fa-solid fa-forward-step ml-1"></i>
@@ -1259,6 +1259,7 @@
         let mouseSwipeStartX = 0;
         let mouseSwipeStartY = 0;
         let isMouseSwiping = false;
+
         let preloaderTimerId = null;
         let preloaderDismissed = false;
         let preloaderAudioEnabled = false;
@@ -1267,8 +1268,27 @@
         let preloaderVideoReady = false;
         let preloaderSimulatedPct = 0;
 
-        // Expose emergency/global preloader handlers immediately so Skip & Audio never stall
-        window.dismissPreloader = function dismissPreloader() {
+        function setPreloaderProgress(percent, statusText) {
+            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+            const bar = document.getElementById('preloader-bar');
+            const pctVideo = document.getElementById('preloader-percent-video');
+            const pctFallback = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status-text');
+            if (bar) bar.style.width = `${clamped}%`;
+            if (pctVideo) pctVideo.textContent = `${clamped}%`;
+            if (pctFallback) pctFallback.textContent = `${clamped}%`;
+            if (statusEl && statusText) statusEl.textContent = statusText;
+        }
+
+        function syncPreloaderAudioUI(enabled) {
+            preloaderAudioEnabled = enabled;
+            const icon = document.getElementById('preloader-audio-icon');
+            const label = document.getElementById('preloader-audio-label');
+            if (icon) icon.className = enabled ? 'fa-solid fa-volume-high mr-1' : 'fa-solid fa-volume-xmark mr-1';
+            if (label) label.textContent = enabled ? 'Suara Aktif' : 'Aktifkan Suara';
+        }
+
+        function dismissPreloader() {
             if (preloaderDismissed) return;
             preloaderDismissed = true;
             if (preloaderTimerId) {
@@ -1296,19 +1316,18 @@
                     preloader.style.setProperty('display', 'none', 'important');
                 }, 250);
             }
-            try { if (typeof initCharts === 'function') initCharts(); } catch (_) {}
-            try { if (typeof observeReveals === 'function') observeReveals(); } catch (_) {}
-        };
+            try { initCharts(); } catch (_) {}
+            try { observeReveals(); } catch (_) {}
+        }
 
-        window.skipPreloaderVideo = function skipPreloaderVideo() {
-            window.dismissPreloader();
-        };
+        function skipPreloaderVideo() {
+            dismissPreloader();
+        }
 
-        window.togglePreloaderAudio = function togglePreloaderAudio() {
+        function togglePreloaderAudio() {
             const video = document.getElementById('preloader-video');
             const audio = document.getElementById('preloader-audio');
             const nextState = !preloaderAudioEnabled;
-            let playedAny = false;
 
             if (video) {
                 try {
@@ -1316,11 +1335,7 @@
                     video.volume = 1;
                     if (nextState) {
                         const p = video.play();
-                        if (p && typeof p.then === 'function') {
-                            p.then(() => { playedAny = true; }).catch(() => {});
-                        } else if (!video.paused) {
-                            playedAny = true;
-                        }
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
                     }
                 } catch (_) {}
             }
@@ -1334,12 +1349,7 @@
                             audio.currentTime = video.currentTime % audio.duration;
                         }
                         const ap = audio.play();
-                        if (ap && typeof ap.then === 'function') {
-                            ap.then(() => {
-                                playedAny = true;
-                                syncPreloaderAudioUI(true);
-                            }).catch(() => {});
-                        }
+                        if (ap && typeof ap.catch === 'function') ap.catch(() => {});
                     } else {
                         audio.pause();
                     }
@@ -1347,12 +1357,9 @@
             }
 
             syncPreloaderAudioUI(nextState);
-            if (nextState && !playedAny) {
-                showToast('Jika MP4 tidak punya track audio, pastikan file .mp3 ada di repo.', 'error');
-            }
-        };
+        }
 
-        // Attach direct listeners as backup in case inline onclick is blocked
+        // Bind tombol secara langsung tanpa duplikasi deklarasi fungsi
         (function bindPreloaderButtonsEarly() {
             const skipBtn = document.getElementById('preloader-skip-btn');
             const audioBtn = document.getElementById('preloader-audio-btn');
@@ -1370,63 +1377,12 @@
                 el.addEventListener('pointerup', handler, { passive: false });
                 el.addEventListener('click', handler, { passive: false });
             };
-            bindFastTap(skipBtn, () => window.skipPreloaderVideo());
-            bindFastTap(audioBtn, () => window.togglePreloaderAudio());
+            bindFastTap(skipBtn, skipPreloaderVideo);
+            bindFastTap(audioBtn, togglePreloaderAudio);
         })();
-
-        function showToast(message, variant = 'success') {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-            const toastIcon = document.getElementById('toast-icon');
-            if (!toast || !toastMessage || !toastIcon) return;
-
-            toastMessage.textContent = message;
-            toast.classList.remove('bg-emerald-600', 'bg-rose-600');
-            toast.classList.add(variant === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
-            toastIcon.className = variant === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
-
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-
-            if (toastTimeoutId) clearTimeout(toastTimeoutId);
-            toastTimeoutId = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2600);
-        }
-
-        /* Preloader progress & video skip controls */
-        function setPreloaderProgress(percent, statusText) {
-            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-            const bar = document.getElementById('preloader-bar');
-            const pctVideo = document.getElementById('preloader-percent-video');
-            const pctFallback = document.getElementById('preloader-percent');
-            const statusEl = document.getElementById('preloader-status-text');
-            if (bar) bar.style.width = `${clamped}%`;
-            if (pctVideo) pctVideo.textContent = `${clamped}%`;
-            if (pctFallback) pctFallback.textContent = `${clamped}%`;
-            if (statusEl && statusText) statusEl.textContent = statusText;
-        }
-
-        function syncPreloaderAudioUI(enabled) {
-            preloaderAudioEnabled = enabled;
-            const icon = document.getElementById('preloader-audio-icon');
-            const label = document.getElementById('preloader-audio-label');
-            if (icon) icon.className = enabled ? 'fa-solid fa-volume-high mr-1' : 'fa-solid fa-volume-xmark mr-1';
-            if (label) label.textContent = enabled ? 'Suara Aktif' : 'Aktifkan Suara';
-        }
-
-        function dismissPreloader() {
-            return window.dismissPreloader();
-        }
-
-        function skipPreloaderVideo() {
-            return window.skipPreloaderVideo();
-        }
 
         function initPreloader() {
             const video = document.getElementById('preloader-video');
-            const audio = document.getElementById('preloader-audio');
             const fallback = document.getElementById('preloader-fallback');
             const noteEl = document.getElementById('preloader-source-note');
             preloaderDismissed = false;
@@ -1462,7 +1418,7 @@
 
                 video.addEventListener('ended', () => {
                     if (!preloaderDismissed) {
-                        window.dismissPreloader();
+                        dismissPreloader();
                     }
                 });
 
@@ -1478,7 +1434,6 @@
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.then === 'function') {
                     playPromise.then(() => {
-                        // Try unmuting if allowed; otherwise keep muted UI so user can tap "Aktifkan Suara"
                         video.muted = false;
                         video.play().then(() => {
                             syncPreloaderAudioUI(true);
@@ -1498,8 +1453,6 @@
                 preloaderTimerId = null;
             }
 
-            // Timer selalu menggerakkan persenan secara halus; jika video belum selesai saat menyentuh 99%,
-            // persenan tetap tertahan di 99% sampai video `ended` (atau user klik Lewati).
             preloaderTimerId = setInterval(() => {
                 if (preloaderDismissed) {
                     clearInterval(preloaderTimerId);
@@ -1524,13 +1477,33 @@
 
                 const elapsed = Math.max(0, Date.now() - preloaderStartTime);
                 const targetPct = Math.min(99, (elapsed / PRELOADER_FALLBACK_DURATION_MS) * 100);
-                // Selalu naik minimal +1.5% tiap tick agar tidak pernah macet di 0%
                 preloaderSimulatedPct = Math.min(99, Math.max(preloaderSimulatedPct + 1.5, targetPct));
                 setPreloaderProgress(
                     preloaderSimulatedPct,
                     preloaderVideoReady ? 'Menunggu video selesai...' : 'Memuat video & persenan...'
                 );
             }, 150);
+        }
+
+        function showToast(message, variant = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMessage || !toastIcon) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('bg-emerald-600', 'bg-rose-600');
+            toast.classList.add(variant === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+            toastIcon.className = variant === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
         }
 
         async function copyGameId() {
@@ -1852,4 +1825,42 @@
             const duration = isUltraSlow ? '2.05s' : '1.25s';
 
             cards.forEach((card) => {
-            
+                card.classList.add('is-visible');
+                card.classList.remove('is-bursting', 'is-diving-in');
+                card.style.setProperty('--burst-duration', duration);
+                void card.offsetWidth;
+                card.classList.add('is-bursting');
+            });
+        }
+
+        function diveIntoGalleryPhoto(cardEl, src, caption) {
+            const tabGallery = document.getElementById('tab-gallery');
+            const overlay = document.getElementById('paper-portal-overlay');
+            const titleEl = document.getElementById('portal-paper-title');
+            const subEl = document.getElementById('portal-paper-subtitle');
+
+            if (tabGallery) tabGallery.classList.add('is-diving-others');
+            if (cardEl) cardEl.classList.add('is-diving-in');
+
+            if (!overlay) {
+                openLightbox(src, caption);
+                return;
+            }
+
+            if (portalDiveTimeoutId) clearTimeout(portalDiveTimeoutId);
+            if (portalFinishTimeoutId) clearTimeout(portalFinishTimeoutId);
+
+            if (titleEl) titleEl.textContent = caption || 'Galeri Foto';
+            if (subEl) subEl.textContent = 'Masuk ke dalam foto pilihan...';
+
+            overlay.classList.remove('is-diving');
+            overlay.classList.add('is-active');
+
+            portalDiveTimeoutId = setTimeout(() => {
+                overlay.classList.add('is-diving');
+            }, isUltraSlow ? 360 : 220);
+
+            portalFinishTimeoutId = setTimeout(() => {
+                overlay.classList.remove('is-active', 'is-diving');
+                if (tabGallery) tabGallery.classList.remove('is-diving-others');
+                if (cardEl) cardEl.c
