@@ -509,37 +509,18 @@
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-    <!-- Loading Screen Saat Halaman Dibuka -->
-    <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="p-0 overflow-hidden bg-slate-950">
-        <!-- Video Intro Mobile Legends -->
-        <video
-            id="preloader-video"
-            class="absolute inset-0 w-full h-full object-cover"
-            autoplay
-            muted
-            playsinline
-            preload="auto"
-            poster="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
-        >
-            <source src="loading-mlbb.mp4" type="video/mp4" />
-            <source src="ssstik.io_1798467734153.mp4" type="video/mp4" />
-        </video>
-
-        <!-- Vignette Halus Agar Teks & Tombol Tetap Terbaca -->
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/60"></div>
-
-        <!-- Tombol Lewati (Skip) di Pojok Kanan Atas -->
+    <!-- Loading Screen Saat Halaman Dibuka (Tanpa Video MP4) -->
+    <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="bg-slate-950">
         <button
             type="button"
             id="preloader-skip-btn"
             onclick="skipPreloaderVideo()"
-            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
+            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
         >
             Lewati <i class="fa-solid fa-forward-step ml-1"></i>
         </button>
 
-        <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
-        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
+        <div class="relative z-10 w-full max-w-sm text-center space-y-6 px-4">
             <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_45px_rgba(59,130,246,0.35)]">
                 <div class="loader-ring"></div>
                 <span class="font-gaming font-black text-3xl text-slate-950">R</span>
@@ -547,18 +528,17 @@
 
             <div class="space-y-1">
                 <p class="font-gaming text-sm font-bold tracking-wider text-white">RAHMAT HIDAYAT</p>
-                <p class="text-xs text-slate-300">Menyiapkan arsip &amp; statistik • <span id="preloader-percent" class="text-amber-300 font-semibold tabular-nums">0%</span></p>
+                <p id="preloader-status-text" class="text-xs text-slate-300">Menyiapkan arsip &amp; statistik...</p>
             </div>
-        </div>
 
-        <!-- Bar Progres Bawah -->
-        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
-                <span id="preloader-status-text">Mobile Legends Loading...</span>
-                <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden border border-white/15 backdrop-blur-sm">
-                <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+            <div class="w-full space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
+                    <span>Memuat Portofolio</span>
+                    <span id="preloader-percent" class="text-amber-300 tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden border border-white/15">
+                    <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -607,7 +587,7 @@
                 </div>
 
                 <h1 class="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-white">
-                    <span class="text-blue-500">Hi, I'm</span><br />
+                    <span class="text-blue-500">Halo, Saya</span><br />
                     Rahmat<br />
                     Hidayat
                 </h1>
@@ -619,7 +599,7 @@
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
                     <button type="button" onclick="navigateTo('portfolio', 'stats')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
                         <i class="fa-regular fa-file-lines"></i>
-                        <span>View CV</span>
+                        <span>Lihat CV</span>
                     </button>
                     <button type="button" onclick="copyGameId()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-semibold border border-white/10 transition-all duration-500" title="Salin ID MLBB">
                         <i class="fa-regular fa-copy text-amber-300"></i>
@@ -658,7 +638,7 @@
                 <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
                     <button type="button" onclick="navigateTo('portfolio', 'gallery')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
                         <i class="fa-solid fa-code"></i>
-                        <span>View Projects</span>
+                        <span>Lihat Galeri</span>
                     </button>
                     <button type="button" onclick="openMabarModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold shadow-lg shadow-amber-500/20 transition-all duration-500">
                         <i class="fa-solid fa-swords"></i>
@@ -675,7 +655,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6 slow-reveal">
                 <div>
                     <p class="text-xs uppercase tracking-[0.22em] text-amber-300 font-semibold">Arsip Buku &amp; Kertas 3D</p>
-                    <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">About <span class="text-blue-400">Folders</span></h2>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">Folder <span class="text-blue-400">Tentang</span></h2>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-400 max-w-md">
                     Klik buku untuk mengeluarkan kertas 3D depan-belakang, lalu klik kertasnya untuk masuk ke dalam.
@@ -715,7 +695,7 @@
                         <div class="flex items-end justify-between gap-3">
                             <div>
                                 <div class="text-3xl font-extrabold text-white leading-none">7,602</div>
-                                <div class="text-sm text-slate-300 font-medium mt-1.5">Matches &amp; Statistik</div>
+                                <div class="text-sm text-slate-300 font-medium mt-1.5">Pertandingan &amp; Statistik</div>
                                 <div data-folder-hint="stats" class="text-[11px] text-amber-300/90 mt-1">Klik buku untuk tarik kertas</div>
                             </div>
                             <button type="button" onclick="openFolderDirect('stats', event)" aria-label="Buka Statistik langsung" class="px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs tracking-widest text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white transition-colors duration-500">•••</button>
@@ -823,7 +803,7 @@
             <div class="text-center space-y-6 slow-reveal">
                 <div>
                     <p class="text-xs uppercase tracking-[0.22em] text-blue-600 font-semibold">Statistik, Galeri &amp; Trofi</p>
-                    <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mt-1">Portfolio</h2>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mt-1">Portofolio</h2>
                 </div>
 
                 <div class="inline-flex flex-wrap justify-center p-1.5 rounded-2xl bg-white shadow-md border border-slate-200/80 gap-1">
@@ -874,7 +854,7 @@
                                 <h3 class="font-bold text-slate-900 text-lg">Persentase Kemenangan</h3>
                                 <p class="text-xs text-slate-500">Total dari 7,602 Pertandingan</p>
                             </div>
-                            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">All Modes</span>
+                            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">Semua Mode</span>
                         </div>
                         <div class="relative w-56 h-56 mx-auto my-2 flex items-center justify-center">
                             <canvas id="winRateDoughnut"></canvas>
@@ -885,11 +865,11 @@
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-center">
                             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                                <p class="text-xs text-slate-500">Menang (Win)</p>
+                                <p class="text-xs text-slate-500">Menang</p>
                                 <p id="winCountText" class="font-gaming font-bold text-emerald-600 text-lg">4,440</p>
                             </div>
                             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                                <p class="text-xs text-slate-500">Kalah (Lose)</p>
+                                <p class="text-xs text-slate-500">Kalah</p>
                                 <p id="loseCountText" class="font-gaming font-bold text-rose-600 text-lg">3,162</p>
                             </div>
                         </div>
@@ -949,7 +929,7 @@
                     <div class="px-2 pt-3.5">
                         <span class="text-xs font-bold uppercase text-blue-600">King of Spirit</span>
                         <h3 class="font-bold text-slate-900 text-base mt-0.5">Pesona Pantai</h3>
-                        <p class="text-sm text-slate-600 mt-1">Style santai tapi berkelas</p>
+                        <p class="text-sm text-slate-600 mt-1">Gaya santai tapi berkelas</p>
                     </div>
                 </article>
 
@@ -978,7 +958,7 @@
                         class="w-full h-60 object-cover rounded-2xl cursor-pointer"
                     />
                     <div class="px-2 pt-3.5">
-                        <span class="text-xs font-bold uppercase text-amber-600">Barong Edition</span>
+                        <span class="text-xs font-bold uppercase text-amber-600">Edisi Barong</span>
                         <h3 class="font-bold text-slate-900 text-base mt-0.5">King of Spirit</h3>
                         <p class="text-sm text-slate-600 mt-1">Menatap cakrawala sebelum scrim</p>
                     </div>
@@ -994,7 +974,7 @@
                     />
                     <div class="px-2 pt-3.5">
                         <span class="text-xs font-bold uppercase text-indigo-600">Signature</span>
-                        <h3 class="font-bold text-slate-900 text-base mt-0.5">Ryu sensei Portrait</h3>
+                        <h3 class="font-bold text-slate-900 text-base mt-0.5">Potret Ryu sensei</h3>
                         <p class="text-sm text-slate-600 mt-1">Identitas utama Squad SBR</p>
                     </div>
                 </article>
@@ -1010,11 +990,11 @@
                     />
                     <div class="px-2 pt-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <span class="text-xs font-bold uppercase text-emerald-600">In-Game Profile</span>
+                            <span class="text-xs font-bold uppercase text-emerald-600">Profil In-Game</span>
                             <h3 class="font-bold text-slate-900 text-lg">Tampilan Profil Mobile Legends</h3>
                             <p class="text-sm text-slate-600">Rank saat ini: Mythic 7 ★ • Emblem Power Maksimal</p>
                         </div>
-                        <button type="button" onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), document.getElementById('mlbb-profile-img').src, 'Profil In-Game — 禪|•Ryu sensei')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Buka Full</button>
+                        <button type="button" onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), document.getElementById('mlbb-profile-img').src, 'Profil In-Game — 禪|•Ryu sensei')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Buka Penuh</button>
                     </div>
                 </article>
             </div>
@@ -1104,7 +1084,7 @@
                 <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-200/80 space-y-4 slow-reveal">
                     <div class="flex items-center justify-between">
                         <h3 class="text-lg font-bold text-slate-900">Komentar (<span id="comment-count">0</span>)</h3>
-                        <button type="button" onclick="resetComments()" class="text-xs text-slate-400 hover:text-rose-600 transition">Reset default</button>
+                        <button type="button" onclick="resetComments()" class="text-xs text-slate-400 hover:text-rose-600 transition">Reset bawaan</button>
                     </div>
                     <div id="comments-list" class="space-y-3"></div>
                 </div>
@@ -1173,13 +1153,13 @@
     <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
-                <p id="lightbox-caption" class="text-sm font-semibold text-white truncate">Preview Foto</p>
-                <button type="button" onclick="closeLightbox()" aria-label="Tutup preview foto" class="text-slate-400 hover:text-white p-1">
+                <p id="lightbox-caption" class="text-sm font-semibold text-white truncate">Pratinjau Foto</p>
+                <button type="button" onclick="closeLightbox()" aria-label="Tutup pratinjau foto" class="text-slate-400 hover:text-white p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
             <div class="bg-slate-950 flex items-center justify-center p-2">
-                <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] w-auto object-contain rounded-xl" />
+                <img id="lightbox-img" src="" alt="Pratinjau" class="max-h-[75vh] w-auto object-contain rounded-xl" />
             </div>
         </div>
     </div>
@@ -1239,9 +1219,6 @@
         let preloaderFallbackTimeoutId = null;
         let preloaderDismissed = false;
 
-        /**
-         * Displays a transient toast notification at the bottom-right corner.
-         */
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
             const toastMessage = document.getElementById('toast-message');
@@ -1263,9 +1240,6 @@
             }, 2600);
         }
 
-        /**
-         * Copies the MLBB player ID to clipboard with an execCommand fallback.
-         */
         async function copyGameId() {
             const idText = '720926408 (8868)';
             try {
@@ -1313,7 +1287,7 @@
             const cap = document.getElementById('lightbox-caption');
             if (!modal || !src) return;
             if (img) img.src = src;
-            if (cap) cap.textContent = caption || 'Preview Foto';
+            if (cap) cap.textContent = caption || 'Pratinjau Foto';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -1342,7 +1316,7 @@
             if (audio.paused) {
                 audio.volume = 0.85;
                 audio.play().then(() => setMusicPlayingUI(true, 'Jeda Musik')).catch(() => {
-                    showToast('File audio lokal tidak ditemukan di preview.', 'error');
+                    showToast('File audio lokal tidak ditemukan di pratinjau.', 'error');
                 });
             } else {
                 audio.pause();
@@ -1360,16 +1334,13 @@
             animateBarChartSlow();
         }
 
-        /* ==================== PRELOADER CONTROLLER ==================== */
         function updatePreloaderProgress(pct, statusText) {
             const clamped = Math.max(0, Math.min(100, Math.round(pct)));
             const bar = document.getElementById('preloader-bar');
-            const pctVideo = document.getElementById('preloader-percent-video');
-            const pctFallback = document.getElementById('preloader-percent');
+            const pctEl = document.getElementById('preloader-percent');
             const statusEl = document.getElementById('preloader-status-text');
             if (bar) bar.style.width = `${clamped}%`;
-            if (pctVideo) pctVideo.textContent = `${clamped}%`;
-            if (pctFallback) pctFallback.textContent = `${clamped}%`;
+            if (pctEl) pctEl.textContent = `${clamped}%`;
             if (statusEl && statusText) statusEl.textContent = statusText;
         }
 
@@ -1381,10 +1352,6 @@
 
             updatePreloaderProgress(100, 'Siap!');
             const preloader = document.getElementById('page-preloader');
-            const video = document.getElementById('preloader-video');
-            if (video) {
-                try { video.pause(); } catch (_) {}
-            }
             if (preloader) {
                 preloader.classList.add('is-done');
                 setTimeout(() => {
@@ -1398,39 +1365,38 @@
         }
 
         function initPreloader() {
-            const video = document.getElementById('preloader-video');
-            const fallback = document.getElementById('preloader-fallback');
-            let progress = 8;
-            updatePreloaderProgress(progress, 'Mobile Legends Loading...');
+            const totalDurationMs = 4000;
+            const tickMs = 100;
+            const totalTicks = totalDurationMs / tickMs;
+            let tick = 0;
+
+            updatePreloaderProgress(0, 'Menyiapkan arsip & statistik...');
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
-                if (video && video.duration > 0 && !video.paused && !video.ended) {
-                    progress = (video.currentTime / video.duration) * 100;
-                    updatePreloaderProgress(progress, 'Memuat intro...');
-                } else {
-                    progress = Math.min(92, progress + 9);
-                    updatePreloaderProgress(progress, 'Menyiapkan arsip...');
-                }
-            }, 180);
+                tick += 1;
+                const progress = Math.min(100, (tick / totalTicks) * 100);
+                const statusText =
+                    progress < 40
+                        ? 'Menyiapkan arsip & statistik...'
+                        : progress < 80
+                          ? 'Memuat galeri & grafik Win Rate...'
+                          : progress < 100
+                            ? 'Menyelesaikan tampilan...'
+                            : 'Siap!';
 
-            if (video) {
-                video.addEventListener('ended', dismissPreloader);
-                video.addEventListener('error', () => {
-                    if (fallback) fallback.classList.remove('hidden');
-                });
-                const playPromise = video.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => {
-                        if (fallback) fallback.classList.remove('hidden');
-                    });
-                }
-            }
+                updatePreloaderProgress(progress, statusText);
 
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1400);
+                if (tick >= totalTicks) {
+                    clearInterval(preloaderIntervalId);
+                    preloaderIntervalId = null;
+                    setTimeout(dismissPreloader, 150);
+                }
+            }, tickMs);
+
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, totalDurationMs + 600);
         }
 
-        /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
         function syncFolderExtractionUI() {
             document.querySelectorAll('[data-folder]').forEach((card) => {
                 const key = card.getAttribute('data-folder');
@@ -1523,7 +1489,6 @@
             navigateTo('about');
         }
 
-        /* ==================== SLIDE DECK NAVIGATION ==================== */
         function navigateTo(sectionId, tab = null) {
             if (tab) switchPortfolioTab(tab);
             const targetIndex = deckOrder.indexOf(sectionId);
@@ -1621,12 +1586,6 @@
             });
         }
 
-        function observeReveals() {
-            const activeSection = document.getElementById(deckOrder[currentDeckIndex]);
-            revealSectionItems(activeSection);
-        }
-
-        /* ==================== PORTFOLIO TABS & CHARTS ==================== */
         function switchPortfolioTab(tab) {
             document.querySelectorAll('.portfolio-tab').forEach((btn) => {
                 const active = btn.dataset.tab === tab;
@@ -1858,11 +1817,18 @@
             animateBarChartSlow();
         }
 
-        /* ==================== GUESTBOOK & CONTACT ==================== */
         function handleContactSubmit(e) {
             e.preventDefault();
             e.target.reset();
             showToast('Pesan mabar berhasil dikirim!');
+        }
+
+        function loadComments() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length) comments = saved;
+            } catch (_) {}
+            renderComments();
         }
 
         function escapeHtml(text) {
@@ -1871,11 +1837,47 @@
             return div.innerHTML;
         }
 
-        function saveComments() {
-            try {
-                localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
-            } catch (_) {}
+        function renderComments() {
+            const countEl = document.getElementById('comment-count');
+            const listEl = document.getElementById('comments-list');
+            if (countEl) countEl.textContent = comments.length;
+            if (!listEl) return;
+            listEl.innerHTML = comments.map((c) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex gap-3">
+                    <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">${escapeHtml(String(c.name || '?').charAt(0).toUpperCase())}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(c.name)}</span>
+                            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(c.time)}</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-1 break-words">${escapeHtml(c.text)}</p>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function renderComments() {
-       
+        function handleCommentSubmit(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('comment-name');
+            const textEl = document.getElementById('comment-text');
+            const name = nameEl ? nameEl.value.trim() : '';
+            const text = textEl ? textEl.value.trim() : '';
+            if (!name || !text) return;
+            comments.unshift({ name, text, time: 'Baru saja' });
+            try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch (_) {}
+            renderComments();
+            e.target.reset();
+            showToast('Komentar ditambahkan!');
+        }
+
+        function resetComments() {
+            comments = [...defaultComments];
+            try { localStorage.removeItem(COMMENTS_KEY); } catch (_) {}
+            renderComments();
+            showToast('Komentar dikembalikan ke bawaan');
+        }
+
+        let revealObserver;
+        function observeReveals() {
+            if (!revealObserver) {
+                revealObserver = new IntersectionObserver
