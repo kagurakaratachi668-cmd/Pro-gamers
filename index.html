@@ -521,6 +521,7 @@
             preload="auto"
             poster="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
         >
+            <source src="ssstik.io_1798468941148.mp4" type="video/mp4" />
             <source src="loading-mlbb.mp4" type="video/mp4" />
             <source src="ssstik.io_1798467734153.mp4" type="video/mp4" />
         </video>
@@ -528,15 +529,26 @@
         <!-- Vignette Halus Agar Teks & Tombol Tetap Terbaca -->
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/60"></div>
 
-        <!-- Tombol Lewati (Skip) di Pojok Kanan Atas -->
-        <button
-            type="button"
-            id="preloader-skip-btn"
-            onclick="skipPreloaderVideo()"
-            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
-        >
-            Lewati <i class="fa-solid fa-forward-step ml-1"></i>
-        </button>
+        <!-- Tombol Suara & Lewati di Pojok Kanan Atas -->
+        <div class="fixed top-5 right-5 z-20 flex items-center gap-2">
+            <button
+                type="button"
+                id="preloader-audio-btn"
+                onclick="togglePreloaderAudio()"
+                class="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold backdrop-blur-md transition cursor-pointer"
+            >
+                <i id="preloader-audio-icon" class="fa-solid fa-volume-xmark mr-1"></i>
+                <span id="preloader-audio-label">Aktifkan Suara</span>
+            </button>
+            <button
+                type="button"
+                id="preloader-skip-btn"
+                onclick="skipPreloaderVideo()"
+                class="px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition cursor-pointer"
+            >
+                Lewati <i class="fa-solid fa-forward-step ml-1"></i>
+            </button>
+        </div>
 
         <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
         <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
@@ -1238,6 +1250,7 @@
         let preloaderIntervalId = null;
         let preloaderFallbackTimeoutId = null;
         let preloaderDismissed = false;
+        let preloaderAudioEnabled = false;
 
         /**
          * Displays a transient toast notification at the bottom-right corner.
@@ -1373,6 +1386,42 @@
             if (statusEl && statusText) statusEl.textContent = statusText;
         }
 
+        function syncPreloaderAudioUI(enabled) {
+            preloaderAudioEnabled = enabled;
+            const icon = document.getElementById('preloader-audio-icon');
+            const label = document.getElementById('preloader-audio-label');
+            if (icon) icon.className = enabled ? 'fa-solid fa-volume-high mr-1' : 'fa-solid fa-volume-xmark mr-1';
+            if (label) label.textContent = enabled ? 'Suara Aktif' : 'Aktifkan Suara';
+        }
+
+        function togglePreloaderAudio() {
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('bg-music');
+            const nextState = !preloaderAudioEnabled;
+
+            if (video) {
+                try {
+                    video.muted = !nextState;
+                    video.volume = 1;
+                    if (nextState) video.play().catch(() => {});
+                } catch (_) {}
+            }
+
+            if (audio) {
+                try {
+                    if (nextState) {
+                        audio.volume = 0.85;
+                        audio.play().then(() => setMusicPlayingUI(true, 'Jeda Musik')).catch(() => {});
+                    } else {
+                        audio.pause();
+                        setMusicPlayingUI(false, 'Putar Musik');
+                    }
+                } catch (_) {}
+            }
+
+            syncPreloaderAudioUI(nextState);
+        }
+
         function dismissPreloader() {
             if (preloaderDismissed) return;
             preloaderDismissed = true;
@@ -1383,7 +1432,10 @@
             const preloader = document.getElementById('page-preloader');
             const video = document.getElementById('preloader-video');
             if (video) {
-                try { video.pause(); } catch (_) {}
+                try {
+                    video.pause();
+                    video.muted = true;
+                } catch (_) {}
             }
             if (preloader) {
                 preloader.classList.add('is-done');
@@ -1402,6 +1454,7 @@
             const fallback = document.getElementById('preloader-fallback');
             let progress = 8;
             updatePreloaderProgress(progress, 'Mobile Legends Loading...');
+            syncPreloaderAudioUI(false);
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
@@ -1428,7 +1481,7 @@
             }
 
             // Safety timeout so preview environments never stay stuck on preloader
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1600);
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 3500);
         }
 
         /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
@@ -1623,6 +1676,11 @@
         }
 
         /* ==================== PORTFOLIO TABS & CHARTS ==================== */
+        function observeReveals() {
+            const activeSection = document.querySelector('.deck-section.is-current') || document;
+            revealSectionItems(activeSection);
+        }
+
         function switchPortfolioTab(tab) {
             document.querySelectorAll('.portfolio-tab').forEach((btn) => {
                 const active = btn.dataset.tab === tab;
@@ -1809,70 +1867,4 @@
                             y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } },
                             x: { grid: { display: false } },
                         },
-                    },
-                });
-            }
-            animateBarChartSlow();
-        }
-
-        function animateBarChartSlow() {
-            if (!winRateBarChart) return;
-            if (barWaveAnimFrameId) cancelAnimationFrame(barWaveAnimFrameId);
-
-            const startTime = performance.now();
-            const duration = isUltraSlow ? 2800 : 1900;
-            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-            const step = (now) => {
-                const elapsed = now - startTime;
-                let active = false;
-                winRateBarChart.data.datasets[0].data = winRateBarTargets.map((target, idx) => {
-                    const delay = idx * 120;
-                    const p = Math.max(0, Math.min(1, (elapsed - delay) / duration));
-                    if (p < 1) active = true;
-                    return Number((target * easeOutCubic(p)).toFixed(2));
-                });
-                winRateBarChart.update('none');
-                if (active) barWaveAnimFrameId = requestAnimationFrame(step);
-            };
-            barWaveAnimFrameId = requestAnimationFrame(step);
-        }
-
-        function replayChartsAnimation() {
-            const duration = isUltraSlow ? 2600 : 1850;
-            animateStatsNumbers(duration);
-            if (winRateDoughnutChart) {
-                winRateDoughnutChart.options.animation = {
-                    duration,
-                    easing: 'easeInOutCubic',
-                    animateRotate: true,
-                    animateScale: true,
-                };
-                winRateDoughnutChart.reset();
-                winRateDoughnutChart.update();
-            }
-            animateBarChartSlow();
-        }
-
-        /* ==================== GUESTBOOK & CONTACT ==================== */
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            e.target.reset();
-            showToast('Pesan mabar berhasil dikirim!');
-        }
-
-        function loadComments() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
-                if (Array.isArray(saved) && saved.length) comments = saved;
-            } catch (_) {}
-            renderComments();
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = String(text ?? '');
-            return div.innerHTML;
-        }
-
-        function renderCo
+      
