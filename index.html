@@ -545,7 +545,7 @@
             <button
                 type="button"
                 id="preloader-audio-btn"
-                onclick="togglePreloaderAudio()"
+                onclick="window.togglePreloaderAudio && window.togglePreloaderAudio()"
                 class="px-4 py-2 rounded-full bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-xs font-bold border border-amber-200/40 backdrop-blur-md transition"
             >
                 <i id="preloader-audio-icon" class="fa-solid fa-volume-xmark mr-1"></i>
@@ -554,7 +554,7 @@
             <button
                 type="button"
                 id="preloader-skip-btn"
-                onclick="skipPreloaderVideo()"
+                onclick="window.skipPreloaderVideo && window.skipPreloaderVideo()"
                 class="px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
             >
                 Lewati <i class="fa-solid fa-forward-step ml-1"></i>
@@ -1267,6 +1267,94 @@
         let preloaderVideoReady = false;
         let preloaderSimulatedPct = 0;
 
+        // Expose emergency/global preloader handlers immediately so Skip & Audio never stall
+        window.dismissPreloader = function dismissPreloader() {
+            if (preloaderDismissed) return;
+            preloaderDismissed = true;
+            if (preloaderTimerId) {
+                clearInterval(preloaderTimerId);
+                preloaderTimerId = null;
+            }
+            try { setPreloaderProgress(100, 'Masuk ke portofolio...'); } catch (_) {}
+
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('preloader-audio');
+            if (video) {
+                try { video.pause(); } catch (_) {}
+            }
+            if (audio) {
+                try { audio.pause(); } catch (_) {}
+            }
+
+            const preloader = document.getElementById('page-preloader');
+            if (preloader) {
+                preloader.classList.add('is-done');
+                preloader.style.opacity = '0';
+                preloader.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 400);
+            }
+            try { if (typeof initCharts === 'function') initCharts(); } catch (_) {}
+            try { if (typeof observeReveals === 'function') observeReveals(); } catch (_) {}
+        };
+
+        window.skipPreloaderVideo = function skipPreloaderVideo() {
+            window.dismissPreloader();
+        };
+
+        window.togglePreloaderAudio = function togglePreloaderAudio() {
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('preloader-audio');
+            const nextState = !preloaderAudioEnabled;
+
+            if (video) {
+                try {
+                    video.muted = !nextState;
+                    video.volume = 1;
+                    if (nextState && video.paused) {
+                        video.play().catch(() => {});
+                    }
+                } catch (_) {}
+            }
+
+            if (audio) {
+                try {
+                    if (nextState) {
+                        audio.muted = false;
+                        audio.volume = 0.95;
+                        if (video && !isNaN(video.currentTime) && audio.duration) {
+                            audio.currentTime = video.currentTime % audio.duration;
+                        }
+                        audio.play().catch(() => {});
+                    } else {
+                        audio.pause();
+                    }
+                } catch (_) {}
+            }
+            syncPreloaderAudioUI(nextState);
+        };
+
+        // Attach direct listeners as backup in case inline onclick is blocked
+        (function bindPreloaderButtonsEarly() {
+            const skipBtn = document.getElementById('preloader-skip-btn');
+            const audioBtn = document.getElementById('preloader-audio-btn');
+            if (skipBtn) {
+                skipBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.skipPreloaderVideo();
+                });
+            }
+            if (audioBtn) {
+                audioBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.togglePreloaderAudio();
+                });
+            }
+        })();
+
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
             const toastMessage = document.getElementById('toast-message');
@@ -1309,64 +1397,12 @@
             if (label) label.textContent = enabled ? 'Suara Aktif' : 'Aktifkan Suara';
         }
 
-        function togglePreloaderAudio() {
-            const video = document.getElementById('preloader-video');
-            const audio = document.getElementById('preloader-audio');
-            const nextState = !preloaderAudioEnabled;
-
-            if (video) {
-                video.muted = !nextState;
-                video.volume = 1;
-                if (nextState && video.paused) {
-                    video.play().catch(() => {});
-                }
-            }
-
-            if (audio) {
-                if (nextState) {
-                    audio.volume = 0.9;
-                    if (video && !isNaN(video.currentTime)) {
-                        try { audio.currentTime = video.currentTime % (audio.duration || 1); } catch (_) {}
-                    }
-                    audio.play().catch(() => {});
-                } else {
-                    audio.pause();
-                }
-            }
-            syncPreloaderAudioUI(nextState);
-        }
-
         function dismissPreloader() {
-            if (preloaderDismissed) return;
-            preloaderDismissed = true;
-            if (preloaderTimerId) {
-                clearInterval(preloaderTimerId);
-                preloaderTimerId = null;
-            }
-            setPreloaderProgress(100, 'Masuk ke portofolio...');
-
-            const video = document.getElementById('preloader-video');
-            const audio = document.getElementById('preloader-audio');
-            if (video) {
-                try { video.pause(); } catch (_) {}
-            }
-            if (audio) {
-                try { audio.pause(); } catch (_) {}
-            }
-
-            const preloader = document.getElementById('page-preloader');
-            if (preloader) {
-                preloader.classList.add('is-done');
-                setTimeout(() => {
-                    preloader.style.display = 'none';
-                }, 780);
-            }
-            initCharts();
-            observeReveals();
+            return window.dismissPreloader();
         }
 
         function skipPreloaderVideo() {
-            dismissPreloader();
+            return window.skipPreloaderVideo();
         }
 
         function initPreloader() {
@@ -1376,14 +1412,14 @@
             const noteEl = document.getElementById('preloader-source-note');
             preloaderDismissed = false;
             preloaderSimulatedPct = 0;
-            preloaderStartTime = performance.now();
+            preloaderStartTime = Date.now();
             preloaderVideoReady = false;
 
-            setPreloaderProgress(0, 'Memutar video loading...');
+            setPreloaderProgress(1, 'Memutar video loading...');
 
             if (video) {
                 video.loop = false;
-                video.muted = false;
+                video.muted = true;
                 video.volume = 1;
 
                 video.addEventListener('loadedmetadata', () => {
@@ -1407,7 +1443,7 @@
 
                 video.addEventListener('ended', () => {
                     if (!preloaderDismissed) {
-                        dismissPreloader();
+                        window.dismissPreloader();
                     }
                 });
 
@@ -1423,20 +1459,24 @@
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.then === 'function') {
                     playPromise.then(() => {
-                        syncPreloaderAudioUI(true);
-                        if (audio) {
-                            audio.volume = 0.9;
-                            audio.play().catch(() => {});
-                        }
+                        // Try unmuting if allowed; otherwise keep muted UI so user can tap "Aktifkan Suara"
+                        video.muted = false;
+                        video.play().then(() => {
+                            syncPreloaderAudioUI(true);
+                        }).catch(() => {
+                            video.muted = true;
+                            syncPreloaderAudioUI(false);
+                        });
                     }).catch(() => {
                         video.muted = true;
                         syncPreloaderAudioUI(false);
-                        video.play().catch(() => {
-                            video.classList.add('hidden');
-                            if (fallback) fallback.classList.remove('hidden');
-                        });
                     });
                 }
+            }
+
+            if (preloaderTimerId) {
+                clearInterval(preloaderTimerId);
+                preloaderTimerId = null;
             }
 
             // Timer selalu menggerakkan persenan secara halus; jika video belum selesai saat menyentuh 99%,
@@ -1463,14 +1503,14 @@
                     return;
                 }
 
-                const elapsed = performance.now() - preloaderStartTime;
+                const elapsed = Math.max(0, Date.now() - preloaderStartTime);
                 const targetPct = Math.min(99, (elapsed / PRELOADER_FALLBACK_DURATION_MS) * 100);
-                preloaderSimulatedPct = Math.max(preloaderSimulatedPct, targetPct);
+                preloaderSimulatedPct = Math.max(preloaderSimulatedPct, targetPct, Math.min(99, preloaderSimulatedPct + 1.2));
                 setPreloaderProgress(
                     preloaderSimulatedPct,
                     preloaderVideoReady ? 'Menunggu video selesai...' : 'Memuat video & persenan...'
                 );
-            }, 120);
+            }, 150);
         }
 
         async function copyGameId() {
@@ -1821,43 +1861,4 @@
             if (subEl) subEl.textContent = 'Masuk ke dalam foto pilihan...';
 
             overlay.classList.remove('is-diving');
-            overlay.classList.add('is-active');
-
-            portalDiveTimeoutId = setTimeout(() => {
-                overlay.classList.add('is-diving');
-            }, isUltraSlow ? 360 : 220);
-
-            portalFinishTimeoutId = setTimeout(() => {
-                overlay.classList.remove('is-active', 'is-diving');
-                if (tabGallery) tabGallery.classList.remove('is-diving-others');
-                if (cardEl) cardEl.classList.remove('is-diving-in');
-                openLightbox(src, caption);
-            }, isUltraSlow ? 1150 : 760);
-        }
-
-        function animateStatsNumbers(duration = 1750) {
-            const targetPercent = 58.4;
-            const targetWin = 4440;
-            const targetLose = 3162;
-
-            if (percentAnimFrameId) cancelAnimationFrame(percentAnimFrameId);
-            if (winCountAnimFrameId) cancelAnimationFrame(winCountAnimFrameId);
-            if (loseCountAnimFrameId) cancelAnimationFrame(loseCountAnimFrameId);
-
-            const percentEl = document.getElementById('winRatePercentText');
-            const winEl = document.getElementById('winCountText');
-            const loseEl = document.getElementById('loseCountText');
-            const startTime = performance.now();
-            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-            const tick = (now) => {
-                const progress = Math.min(1, (now - startTime) / duration);
-                const eased = easeOutCubic(progress);
-
-                if (percentEl) percentEl.textContent = `${(targetPercent * eased).toFixed(1)}%`;
-                if (winEl) winEl.textContent = Math.round(targetWin * eased).toLocaleString('en-US');
-                if (loseEl) loseEl.textContent = Math.round(targetLose * eased).toLocaleString('en-US');
-
-                if (progress < 1) {
-                    percentAnimFrameId = requestAnimationFrame(tick);
-                } else
+            overlay.c
