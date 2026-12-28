@@ -66,7 +66,7 @@
             width: 100%;
             min-height: 100vh;
             overflow-x: clip;
-            touch-action: pan-y pinch-zoom;
+            touch-action: pan-y;
         }
 
         .deck-section {
@@ -192,23 +192,266 @@
             animation-duration: 2.65s;
         }
 
-        /* Pure CSS Preloader (5s fill + auto-hide) */
-        @keyframes preloaderFill5s {
-            0% { width: 0%; }
-            100% { width: 100%; }
+        /* Folder cards layered hover & two-step paper extraction */
+        .folder-card {
+            perspective: 1100px;
+            transition: transform 0.7s var(--reveal-ease);
         }
-        @keyframes preloaderAutoHide {
-            0%, 92% {
-                opacity: 1;
-                visibility: visible;
-                pointer-events: auto;
+        .folder-back-flap {
+            position: relative;
+            height: 22px;
+            width: 44%;
+            border-radius: 14px 16px 0 0;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            border-left: 1px solid rgba(255, 255, 255, 0.14);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            margin-left: 4px;
+            z-index: 1;
+            transition: transform 0.65s var(--reveal-ease);
+        }
+        .folder-back-flap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -14px;
+            width: 28px;
+            height: 100%;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            border-top-right-radius: 12px;
+            transform: skewX(34deg);
+            transform-origin: bottom left;
+        }
+        .folder-docs-stack {
+            position: relative;
+            margin-top: -10px;
+            padding: 0 12px;
+            height: 54px;
+            z-index: 2;
+        }
+        .folder-doc-back {
+            position: absolute;
+            inset: 6px 18px 0 18px;
+            border-radius: 14px 14px 0 0;
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transform: translateY(6px);
+            transition: transform 0.7s var(--reveal-ease), opacity 0.5s ease;
+        }
+        .folder-card:hover .folder-back-flap {
+            transform: translateY(-3px);
+        }
+        .folder-card:hover .folder-doc-back {
+            transform: translateY(-4px);
+        }
+        .folder-card:hover .folder-paper-sheet {
+            transform: translate3d(6px, -22px, 16px) rotateY(168deg) rotateZ(-2deg);
+        }
+        .folder-card:hover .folder-front {
+            transform: translateY(-2px);
+        }
+        .folder-front {
+            transition: transform 0.65s var(--reveal-ease), box-shadow 0.65s var(--reveal-ease), border-color 0.5s ease;
+        }
+        .folder-paper-sheet {
+            position: relative;
+            width: 11.5rem;
+            height: 4.5rem;
+            margin-left: auto;
+            margin-right: 0.75rem;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transform-origin: 50% 85%;
+            transform: translate3d(0, 0, 0) rotateY(180deg) rotateZ(0deg);
+            transition:
+                transform 1.05s var(--reveal-ease),
+                box-shadow 0.95s var(--reveal-ease);
+        }
+        .paper-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 0.75rem;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+        }
+        .paper-face-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 55%, #94a3b8 100%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.55rem 0.65rem;
+        }
+        .paper-face-front {
+            transform: rotateY(0deg);
+            background: linear-gradient(160deg, #ffffff 0%, #f8fafc 70%, #fef3c7 100%);
+            color: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+            padding: 0.5rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .paper-face-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 52%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s ease;
+        }
+        .folder-card.is-extracted .folder-back-flap {
+            transform: translateY(-6px);
+        }
+        .folder-card.is-extracted .folder-paper-sheet {
+            transform: translate3d(24px, -78px, 48px) rotateY(0deg) rotateZ(4deg) scale(1.08);
+            z-index: 30;
+        }
+        .folder-card.is-extracted .paper-face-front {
+            box-shadow: 0 26px 60px rgba(0, 0, 0, 0.58), 0 0 0 2px rgba(251, 191, 36, 0.72);
+        }
+        .folder-card.is-extracted .paper-face-front::after {
+            opacity: 1;
+        }
+        .folder-card.is-extracted .folder-front {
+            transform: translateY(8px) rotateX(6deg);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+        .paper-cue {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.55s ease, transform 0.65s var(--reveal-ease);
+        }
+        .folder-card.is-extracted .paper-cue {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Step 2: Cinematic portal dive-in overlay */
+        #paper-portal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.22), rgba(7, 13, 26, 0.92) 62%, rgba(5, 10, 20, 0.98) 100%);
+            backdrop-filter: blur(0px);
+            opacity: 0;
+            transition: opacity 0.65s var(--reveal-ease), backdrop-filter 0.75s var(--reveal-ease);
+        }
+        #paper-portal-overlay.is-active {
+            display: flex;
+            pointer-events: auto;
+            opacity: 1;
+            backdrop-filter: blur(12px);
+        }
+        .portal-paper-card {
+            width: min(88vw, 440px);
+            border-radius: 24px;
+            padding: 28px;
+            background: linear-gradient(160deg, #ffffff 0%, #f8fafc 60%, #fef3c7 100%);
+            color: #0f172a;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(251, 191, 36, 0.35);
+            transform: translateY(28px) scale(0.86) rotate(-2deg);
+            opacity: 0.7;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+        }
+        #paper-portal-overlay.is-diving .portal-paper-card {
+            transform: translateY(0) scale(2.85) rotate(0deg);
+            opacity: 0;
+        }
+        #paper-portal-overlay.is-diving {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.35), rgba(37, 99, 235, 0.28) 45%, rgba(7, 13, 26, 0.98) 100%);
+        }
+
+        /* Dive-in text & chart entrance for Statistik & Win Rate */
+        @keyframes statsDiveEnter {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 34px, 0) scale(0.94);
+                filter: blur(8px);
             }
             100% {
-                opacity: 0;
-                visibility: hidden;
-                pointer-events: none;
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+                filter: blur(0);
             }
         }
+        .stats-dive-active .stats-text-item {
+            opacity: 0;
+            animation: statsDiveEnter var(--reveal-duration) var(--reveal-ease) both;
+            animation-delay: var(--stats-delay, 0ms);
+        }
+        .stats-dive-active .stats-diagram-card {
+            opacity: 0;
+            transform: scale(0.92);
+            transition:
+                opacity 0.9s var(--reveal-ease),
+                transform 1.15s var(--reveal-ease),
+                box-shadow 1.15s var(--reveal-ease);
+        }
+        .stats-dive-active.is-entering-diagram .stats-diagram-card {
+            opacity: 1;
+            transform: scale(1);
+            box-shadow: 0 24px 70px rgba(37, 99, 235, 0.16);
+        }
+
+        /* Gallery photo burst / fan-out & dive-in transition */
+        @keyframes galleryPhotoBurst {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 48px, 0) scale(0.76) rotate(var(--burst-rot, -6deg));
+                filter: blur(8px);
+            }
+            65% {
+                opacity: 1;
+                filter: blur(0);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1) rotate(var(--rest-rot, 0deg));
+                filter: blur(0);
+            }
+        }
+        .gallery-burst-card {
+            transform-origin: 50% 85%;
+            transform: rotate(var(--rest-rot, 0deg));
+            will-change: transform, opacity, filter;
+            transition: transform 0.65s var(--reveal-ease), box-shadow 0.65s var(--reveal-ease);
+        }
+        .gallery-burst-card:hover {
+            transform: translate3d(0, -10px, 0) scale(1.03) rotate(0deg);
+            box-shadow: 0 28px 65px rgba(15, 23, 42, 0.22);
+            z-index: 20;
+        }
+        .gallery-burst-card.is-bursting {
+            animation: galleryPhotoBurst var(--burst-duration, 1.25s) var(--reveal-ease) both;
+            animation-delay: var(--burst-delay, 0ms);
+        }
+        .gallery-burst-card.is-diving-in {
+            position: relative;
+            z-index: 40;
+            transform: scale(1.22) rotate(0deg);
+            box-shadow: 0 32px 90px rgba(37, 99, 235, 0.36);
+            transition: transform 0.72s var(--reveal-ease), box-shadow 0.72s var(--reveal-ease);
+        }
+        .gallery-scatter-stage.is-diving-others .gallery-burst-card:not(.is-diving-in) {
+            opacity: 0.16;
+            transform: scale(0.92) rotate(var(--rest-rot, 0deg));
+            filter: blur(4px);
+            transition: opacity 0.6s ease, transform 0.7s var(--reveal-ease), filter 0.6s ease;
+        }
+
+        /* Initial page preloader */
         #page-preloader {
             position: fixed;
             inset: 0;
@@ -218,24 +461,29 @@
             justify-content: center;
             padding: 1.5rem;
             background:
-                radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), transparent 55%),
+                radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.22), transparent 55%),
                 #070d1a;
-            animation: preloaderAutoHide 5.4s ease-in-out forwards;
+            transition: opacity 0.65s var(--reveal-ease), transform 0.75s var(--reveal-ease), visibility 0.65s ease;
         }
         #page-preloader.is-done {
-            display: none !important;
-            opacity: 0 !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-        }
-        #preloader-bar {
-            width: 0%;
-            animation: preloaderFill5s 5s linear forwards;
+            opacity: 0;
+            transform: scale(1.04);
+            visibility: hidden;
+            pointer-events: none;
         }
         @keyframes loaderPulseRing {
-            0% { transform: scale(0.92); opacity: 0.65; }
-            70% { transform: scale(1.22); opacity: 0; }
-            100% { transform: scale(1.22); opacity: 0; }
+            0% {
+                transform: scale(0.92);
+                opacity: 0.65;
+            }
+            70% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
         }
         .loader-ring {
             position: absolute;
@@ -244,92 +492,76 @@
             border: 2px solid rgba(251, 191, 36, 0.55);
             animation: loaderPulseRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slow-reveal,
+            .hero-slow-in,
+            .folder-card,
+            .gallery-scatter-stage.is-diving-others .gallery-burst-card:not(.is-diving-in) {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+                transition: none !important;
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-    <!-- Loading Screen Saat Halaman Dibuka (Durasi 5 Detik, Di Tengah) -->
-    <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="p-4 overflow-hidden bg-slate-950">
-        <div class="pointer-events-none absolute inset-0 bg-slate-950/60"></div>
+    <!-- Loading Screen Saat Halaman Dibuka -->
+    <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="p-0 overflow-hidden bg-slate-950">
+        <!-- Video Intro Mobile Legends -->
+        <video
+            id="preloader-video"
+            class="absolute inset-0 w-full h-full object-cover"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            poster="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
+        >
+            <source src="loading-mlbb.mp4" type="video/mp4" />
+            <source src="ssstik.io_1798467734153.mp4" type="video/mp4" />
+        </video>
 
-        <div id="preloader-progress-wrap" class="relative z-[100] w-full max-w-sm rounded-3xl bg-slate-950/90 border border-white/15 px-6 py-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] space-y-4">
-            <div class="flex flex-col items-center text-center gap-3">
-                <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_35px_rgba(59,130,246,0.4)]">
-                    <div class="loader-ring"></div>
-                    <span class="font-gaming font-black text-2xl text-slate-950">R</span>
-                </div>
-                <div class="space-y-0.5">
-                    <p class="font-gaming text-sm font-bold tracking-wider text-white">RAHMAT HIDAYAT</p>
-                    <p id="preloader-status-text" class="text-xs text-slate-300">Mobile Legends Loading...</p>
-                </div>
+        <!-- Vignette Halus Agar Teks & Tombol Tetap Terbaca -->
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/60"></div>
+
+        <!-- Tombol Lewati (Skip) di Pojok Kanan Atas -->
+        <button
+            type="button"
+            id="preloader-skip-btn"
+            onclick="skipPreloaderVideo()"
+            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
+        >
+            Lewati <i class="fa-solid fa-forward-step ml-1"></i>
+        </button>
+
+        <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
+        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
+            <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_45px_rgba(59,130,246,0.35)]">
+                <div class="loader-ring"></div>
+                <span class="font-gaming font-black text-3xl text-slate-950">R</span>
             </div>
 
-            <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-0.5">
-                    <span>Memuat arsip</span>
-                    <span id="preloader-pct-label" class="preloader-pct-label text-amber-300 tabular-nums">0%</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden border border-white/15">
-                    <div id="preloader-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400"></div>
-                </div>
+            <div class="space-y-1">
+                <p class="font-gaming text-sm font-bold tracking-wider text-white">RAHMAT HIDAYAT</p>
+                <p class="text-xs text-slate-300">Menyiapkan arsip &amp; statistik • <span id="preloader-percent" class="text-amber-300 font-semibold tabular-nums">0%</span></p>
             </div>
+        </div>
 
-            <button
-                type="button"
-                onclick="var p=document.getElementById('page-preloader');if(p){p.classList.add('is-done');p.style.display='none';}if(typeof unlockAudioOnce==='function')unlockAudioOnce();"
-                class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 border border-white/15 transition"
-            >
-                Masuk ke Portofolio
-            </button>
+        <!-- Bar Progres Bawah -->
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
+                <span id="preloader-status-text">Mobile Legends Loading...</span>
+                <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden border border-white/15 backdrop-blur-sm">
+                <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+            </div>
         </div>
     </div>
-
-    <script>
-        (function () {
-            var label = document.getElementById('preloader-pct-label');
-            var bar = document.getElementById('preloader-bar');
-            var preloader = document.getElementById('page-preloader');
-            var durationMs = 5000;
-            var start = Date.now();
-            var rafId = null;
-
-            function finishPreloader() {
-                if (label) label.textContent = '100%';
-                if (bar) bar.style.width = '100%';
-                setTimeout(function () {
-                    if (preloader) {
-                        preloader.classList.add('is-done');
-                        preloader.style.display = 'none';
-                    }
-                }, 250);
-            }
-
-            function update() {
-                var elapsed = Date.now() - start;
-                var pct = Math.min(100, Math.floor((elapsed / durationMs) * 100));
-                if (label) label.textContent = pct + '%';
-                if (bar) bar.style.width = Math.min(100, (elapsed / durationMs) * 100).toFixed(1) + '%';
-                if (elapsed < durationMs) {
-                    rafId = requestAnimationFrame(update);
-                } else {
-                    finishPreloader();
-                }
-            }
-
-            if (typeof requestAnimationFrame === 'function') {
-                rafId = requestAnimationFrame(update);
-            }
-            var fallbackTimer = setInterval(function () {
-                var elapsed = Date.now() - start;
-                var pct = Math.min(100, Math.floor((elapsed / durationMs) * 100));
-                if (label) label.textContent = pct + '%';
-                if (elapsed >= durationMs) {
-                    clearInterval(fallbackTimer);
-                    finishPreloader();
-                }
-            }, 150);
-        })();
-    </script>
 
     <!-- Floating Capsule Navigation Bar -->
     <header class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-2xl">
@@ -339,192 +571,612 @@
             </button>
 
             <div class="flex items-center gap-1 sm:gap-1.5 flex-1 justify-center">
-                <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">Home</button>
-                <button type="button" data-nav="about" onclick="navigateTo('about')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">About</button>
-                <button type="button" data-nav="portfolio" onclick="navigateTo('portfolio')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">Portfolio</button>
-                <button type="button" data-nav="contact" onclick="navigateTo('contact')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">Contact</button>
+                <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">
+                    Home
+                </button>
+                <button type="button" data-nav="about" onclick="navigateTo('about')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">
+                    About
+                </button>
+                <button type="button" data-nav="portfolio" onclick="navigateTo('portfolio')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">
+                    Portfolio
+                </button>
+                <button type="button" data-nav="contact" onclick="navigateTo('contact')" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-200 hover:text-white transition-all duration-500">
+                    Contact
+                </button>
             </div>
 
-            <button type="button" id="speed-toggle" onclick="toggleMotionSpeed()" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-amber-300 border border-white/10 transition-all duration-500 whitespace-nowrap">
+            <button type="button" id="speed-toggle" onclick="toggleMotionSpeed()" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-amber-300 border border-white/10 transition-all duration-500 whitespace-nowrap" title="Atur kecepatan transisi muncul">
                 Lambat
             </button>
         </nav>
     </header>
 
     <div id="slide-deck">
-        <!-- 1. HOME -->
-        <section id="home" data-slide-index="0" class="deck-section is-current topo-dark relative min-h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 pt-24 pb-28">
-            <div class="relative z-10 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center hero-slow-in">
-                <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-2 lg:order-1">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-amber-300 text-xs font-semibold">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>SBR • Saburai Brothers</span>
-                    </div>
-                    <h1 class="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-white">
-                        <span class="text-blue-500">Hi, I'm</span><br />Rahmat<br />Hidayat
-                    </h1>
-                    <p class="text-sm text-slate-300">
-                        IGN: <span class="text-white font-semibold bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">禪|•Ryu sensei</span>
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                        <button type="button" onclick="navigateTo('portfolio', 'stats')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
-                            <i class="fa-regular fa-file-lines"></i><span>View CV</span>
-                        </button>
-                        <button type="button" onclick="copyGameId()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-semibold border border-white/10 transition-all duration-500">
-                            <i class="fa-regular fa-copy text-amber-300"></i><span>720926408 (8868)</span>
-                        </button>
-                    </div>
+    <!-- ==================== 1. HOME / HERO SECTION ==================== -->
+    <section id="home" data-slide-index="0" class="deck-section is-current topo-dark relative min-h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 pt-24 pb-28">
+        <div id="hero-parallax" class="absolute inset-0 pointer-events-none transition-transform duration-700 ease-out will-change-transform">
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-blue-600/15 blur-[130px]"></div>
+            <div class="absolute bottom-0 right-10 w-[420px] h-[260px] rounded-full bg-amber-500/10 blur-[120px]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center hero-slow-in">
+            <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-2 lg:order-1">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-amber-300 text-xs font-semibold">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>SBR • Saburai Brothers</span>
                 </div>
 
-                <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
-                    <div class="relative w-64 sm:w-72 md:w-80">
-                        <div class="relative rounded-3xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.75)]">
-                            <img
-                                src="1798358551077.jpg"
-                                alt="Rahmat Hidayat — Ryu sensei"
-                                onerror="this.onerror=null; this.src='https://placehold.co/640x860/0f172a/f59e0b?text=Ryu+sensei';"
-                                onclick="openLightbox(this.src, 'Rahmat Hidayat — Ryu sensei')"
-                                class="w-full h-[380px] sm:h-[430px] object-cover object-center cursor-pointer transition-transform duration-700 hover:scale-[1.03]"
-                            />
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#070d1a] via-[#070d1a]/65 to-transparent"></div>
+                <h1 class="text-4xl sm:text-5xl font-extrabold leading-[1.06] tracking-tight text-white">
+                    <span class="text-blue-500">Hi, I'm</span><br />
+                    Rahmat<br />
+                    Hidayat
+                </h1>
+
+                <p class="text-sm text-slate-300">
+                    IGN: <span class="text-white font-semibold bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">禪|•Ryu sensei</span>
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                    <button type="button" onclick="navigateTo('portfolio', 'stats')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <span>View CV</span>
+                    </button>
+                    <button type="button" onclick="copyGameId()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-semibold border border-white/10 transition-all duration-500" title="Salin ID MLBB">
+                        <i class="fa-regular fa-copy text-amber-300"></i>
+                        <span id="mlbb-id">720926408 (8868)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
+                <div class="relative w-64 sm:w-72 md:w-80">
+                    <div class="absolute inset-x-6 bottom-0 h-28 bg-blue-500/25 blur-3xl rounded-full pointer-events-none"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.75)]">
+                        <img
+                            id="home-user-photo"
+                            src="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
+                            alt="Rahmat Hidayat — King of Spirit"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x860/0f172a/f59e0b?text=Ryu+sensei';"
+                            onclick="openLightbox(this.src, 'Rahmat Hidayat — King of Spirit')"
+                            class="w-full h-[380px] sm:h-[430px] object-cover object-center cursor-pointer transition-transform duration-700 hover:scale-[1.03]"
+                        />
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#070d1a] via-[#070d1a]/65 to-transparent"></div>
+                        <div class="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#070d1a]/50 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-3">
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Pemain Mobile Legends asal <strong class="text-white">Lampung</strong>, aku berfokus pada rotasi rapi dan koordinasi tim yang tidak hanya fungsional, tetapi juga menghadirkan mabar yang seru dan berdampak.
+                </p>
+
+                <blockquote class="text-xs sm:text-sm text-slate-400 italic border-l-2 border-amber-400/70 pl-3 text-left">
+                    "Walaupun rank belum Immortal, yang penting skill tetap solid, trofi aman, dan yang paling utama: <span class="text-amber-300 not-italic font-semibold">aku ganteng.</span>"
+                </blockquote>
+
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                    <button type="button" onclick="navigateTo('portfolio', 'gallery')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
+                        <i class="fa-solid fa-code"></i>
+                        <span>View Projects</span>
+                    </button>
+                    <button type="button" onclick="openMabarModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold shadow-lg shadow-amber-500/20 transition-all duration-500">
+                        <i class="fa-solid fa-swords"></i>
+                        <span>Ajak Mabar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. ABOUT SECTION (DARK TOPO) ==================== -->
+    <section id="about" data-slide-index="1" class="deck-section topo-dark relative min-h-screen w-full items-center py-24 sm:py-28 px-4 sm:px-8 pb-28">
+        <div class="max-w-6xl w-full mx-auto space-y-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6 slow-reveal">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.22em] text-amber-300 font-semibold">Arsip Buku &amp; Kertas 3D</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">About <span class="text-blue-400">Folders</span></h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-md">
+                    Klik buku untuk mengeluarkan kertas 3D depan-belakang, lalu klik kertasnya untuk masuk ke dalam.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7 pt-2">
+                <div data-folder="stats" role="button" tabindex="0" onclick="handleFolderClick('stats', event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleFolderClick('stats', event);}" class="folder-card group text-left relative slow-reveal cursor-pointer select-none" style="--reveal-delay: 100ms;">
+                    <div class="folder-back-flap"></div>
+                    <div class="folder-docs-stack flex items-start justify-end">
+                        <div class="folder-doc-back"></div>
+                        <div
+                            data-paper-tab="stats"
+                            onclick="handlePaperClick('stats', '58.4% WR', 'Statistik & Grafik Win Rate (7,602 Match)', event)"
+                            title="Klik kertas untuk masuk ke dalam Statistik & Grafik WR"
+                            class="folder-paper-sheet"
+                        >
+                            <div class="paper-face paper-face-back">
+                                <div class="h-1.5 w-12 rounded-full bg-slate-500/50"></div>
+                                <div class="space-y-1">
+                                    <div class="h-1.5 w-full rounded bg-slate-500/35"></div>
+                                    <div class="h-1.5 w-3/4 rounded bg-slate-500/35"></div>
+                                </div>
+                            </div>
+                            <div class="paper-face paper-face-front text-[11px] font-bold">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span>58.4% WR</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-blue-600"></i>
+                                </div>
+                                <span class="paper-cue inline-flex items-center gap-1 text-[9px] font-extrabold text-amber-800 bg-amber-200/90 px-1.5 py-0.5 rounded w-fit">
+                                    Masuk ke Dalam
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder-front relative z-10 -mt-3 rounded-2xl bg-gradient-to-b from-slate-800/95 via-slate-900/98 to-slate-950 border border-white/15 px-6 py-5 shadow-[0_20px_45px_rgba(0,0,0,0.55)]">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <div class="text-3xl font-extrabold text-white leading-none">7,602</div>
+                                <div class="text-sm text-slate-300 font-medium mt-1.5">Matches &amp; Statistik</div>
+                                <div data-folder-hint="stats" class="text-[11px] text-amber-300/90 mt-1">Klik buku untuk tarik kertas</div>
+                            </div>
+                            <button type="button" onclick="openFolderDirect('stats', event)" aria-label="Buka Statistik langsung" class="px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs tracking-widest text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white transition-colors duration-500">•••</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-3">
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                        Pemain Mobile Legends asal <strong class="text-white">Lampung</strong>, fokus pada rotasi rapi dan koordinasi tim.
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                        <button type="button" onclick="navigateTo('portfolio', 'gallery')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all duration-500">
-                            <i class="fa-solid fa-code"></i><span>View Projects</span>
-                        </button>
-                        <button type="button" onclick="openMabarModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-bold shadow-lg transition-all duration-500">
-                            <i class="fa-solid fa-swords"></i><span>Ajak Mabar</span>
-                        </button>
+                <div data-folder="gallery" role="button" tabindex="0" onclick="handleFolderClick('gallery', event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleFolderClick('gallery', event);}" class="folder-card group text-left relative slow-reveal cursor-pointer select-none" style="--reveal-delay: 260ms;">
+                    <div class="folder-back-flap"></div>
+                    <div class="folder-docs-stack flex items-start justify-end">
+                        <div class="folder-doc-back"></div>
+                        <div
+                            data-paper-tab="gallery"
+                            onclick="handlePaperClick('gallery', 'Galeri & SS', 'Galeri Pribadi, Lightbox & Profil In-Game', event)"
+                            title="Klik kertas untuk masuk ke dalam Galeri & SS"
+                            class="folder-paper-sheet"
+                        >
+                            <div class="paper-face paper-face-back">
+                                <div class="h-1.5 w-12 rounded-full bg-sky-700/40"></div>
+                                <div class="space-y-1">
+                                    <div class="h-1.5 w-full rounded bg-slate-500/35"></div>
+                                    <div class="h-1.5 w-3/4 rounded bg-slate-500/35"></div>
+                                </div>
+                            </div>
+                            <div class="paper-face paper-face-front text-[11px] font-bold">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span>Galeri &amp; SS</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-600"></i>
+                                </div>
+                                <span class="paper-cue inline-flex items-center gap-1 text-[9px] font-extrabold text-sky-900 bg-sky-200/90 px-1.5 py-0.5 rounded w-fit">
+                                    Masuk ke Dalam
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. ABOUT -->
-        <section id="about" data-slide-index="1" class="deck-section topo-dark relative min-h-screen w-full items-center py-24 sm:py-28 px-4 sm:px-8 pb-28">
-            <div class="max-w-6xl w-full mx-auto space-y-10">
-                <div class="border-b border-white/10 pb-6 slow-reveal">
-                    <p class="text-xs uppercase tracking-[0.22em] text-amber-300 font-semibold">Arsip Profil</p>
-                    <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-1">About <span class="text-blue-400">Ryu sensei</span></h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <button type="button" onclick="navigateTo('portfolio', 'stats')" class="text-left rounded-2xl bg-slate-900/90 border border-white/15 p-6 hover:border-amber-400/50 transition">
-                        <div class="text-3xl font-extrabold text-white">7,602</div>
-                        <div class="text-sm text-slate-300 mt-1">Matches &amp; Statistik (58.4% WR)</div>
-                    </button>
-                    <button type="button" onclick="navigateTo('portfolio', 'gallery')" class="text-left rounded-2xl bg-slate-900/90 border border-white/15 p-6 hover:border-sky-400/50 transition">
-                        <div class="text-3xl font-extrabold text-white">Galeri</div>
-                        <div class="text-sm text-slate-300 mt-1">Foto &amp; Tangkapan Layar Profil</div>
-                    </button>
-                    <button type="button" onclick="navigateTo('portfolio', 'trophies')" class="text-left rounded-2xl bg-slate-900/90 border border-white/15 p-6 hover:border-purple-400/50 transition">
-                        <div class="text-3xl font-extrabold text-white">Glory 65★</div>
-                        <div class="text-sm text-slate-300 mt-1">Trofi &amp; Squad SBR</div>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. PORTFOLIO -->
-        <section id="portfolio" data-slide-index="2" class="deck-section topo-light relative min-h-screen w-full items-start py-24 sm:py-28 px-4 sm:px-8 pb-28 text-slate-900 border-t border-slate-200">
-            <div class="max-w-6xl w-full mx-auto space-y-10">
-                <div class="text-center space-y-5">
-                    <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900">Portfolio</h2>
-                    <div class="inline-flex flex-wrap justify-center p-1.5 rounded-2xl bg-white shadow-md border border-slate-200 gap-1">
-                        <button type="button" data-tab="stats" onclick="switchPortfolioTab('stats')" class="portfolio-tab px-5 py-2.5 rounded-xl text-sm font-semibold">Statistik</button>
-                        <button type="button" data-tab="gallery" onclick="switchPortfolioTab('gallery')" class="portfolio-tab px-5 py-2.5 rounded-xl text-sm font-semibold">Galeri</button>
-                        <button type="button" data-tab="trophies" onclick="switchPortfolioTab('trophies')" class="portfolio-tab px-5 py-2.5 rounded-xl text-sm font-semibold">Trofi</button>
+                    <div class="folder-front relative z-10 -mt-3 rounded-2xl bg-gradient-to-b from-slate-800/95 via-slate-900/98 to-slate-950 border border-white/15 px-6 py-5 shadow-[0_20px_45px_rgba(0,0,0,0.55)]">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <div class="text-3xl font-extrabold text-white leading-none">6</div>
+                                <div class="text-sm text-slate-300 font-medium mt-1.5">Galeri &amp; Profil</div>
+                                <div data-folder-hint="gallery" class="text-[11px] text-sky-300/90 mt-1">Klik buku untuk tarik kertas</div>
+                            </div>
+                            <button type="button" onclick="openFolderDirect('gallery', event)" aria-label="Buka Galeri langsung" class="px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs tracking-widest text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white transition-colors duration-500">•••</button>
+                        </div>
                     </div>
                 </div>
 
-                <div id="tab-stats" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-md">
-                        <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+                <div data-folder="trophies" role="button" tabindex="0" onclick="handleFolderClick('trophies', event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleFolderClick('trophies', event);}" class="folder-card group text-left relative slow-reveal cursor-pointer select-none" style="--reveal-delay: 420ms;">
+                    <div class="folder-back-flap"></div>
+                    <div class="folder-docs-stack flex items-start justify-end">
+                        <div class="folder-doc-back"></div>
+                        <div
+                            data-paper-tab="trophies"
+                            onclick="handlePaperClick('trophies', 'Glory 65★', 'Trofi Mythical Glory, Squad SBR & Kolektor', event)"
+                            title="Klik kertas untuk masuk ke dalam Trofi & Prestasi"
+                            class="folder-paper-sheet"
+                        >
+                            <div class="paper-face paper-face-back">
+                                <div class="h-1.5 w-12 rounded-full bg-amber-700/45"></div>
+                                <div class="space-y-1">
+                                    <div class="h-1.5 w-full rounded bg-slate-500/35"></div>
+                                    <div class="h-1.5 w-3/4 rounded bg-slate-500/35"></div>
+                                </div>
+                            </div>
+                            <div class="paper-face paper-face-front text-[11px] font-bold text-amber-950">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span>Glory 65★</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-amber-700"></i>
+                                </div>
+                                <span class="paper-cue inline-flex items-center gap-1 text-[9px] font-extrabold text-amber-950 bg-amber-300/90 px-1.5 py-0.5 rounded w-fit">
+                                    Buka Kertas • Masuk
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="folder-front relative z-10 -mt-3 rounded-2xl bg-gradient-to-b from-slate-800/95 via-slate-900/98 to-slate-950 border border-white/15 px-6 py-5 shadow-[0_20px_45px_rgba(0,0,0,0.55)]">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <div class="text-3xl font-extrabold text-white leading-none">3</div>
+                                <div class="text-sm text-slate-300 font-medium mt-1.5">Trofi &amp; Prestasi</div>
+                                <div data-folder-hint="trophies" class="text-[11px] text-amber-300/90 mt-1">Klik buku untuk tarik kertas</div>
+                            </div>
+                            <button type="button" onclick="openFolderDirect('trophies', event)" aria-label="Buka Trofi langsung" class="px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-white/15 text-xs tracking-widest text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white transition-colors duration-500">•••</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. PORTFOLIO SECTION (LIGHT TOPO) ==================== -->
+    <section id="portfolio" data-slide-index="2" class="deck-section topo-light relative min-h-screen w-full items-start py-24 sm:py-28 px-4 sm:px-8 pb-28 text-slate-900 border-t border-slate-200">
+        <div class="max-w-6xl w-full mx-auto space-y-12">
+
+            <div id="paper-return-bar" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white shadow-lg border border-amber-400/30">
+                <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold" id="paper-return-badge">Kertas</span>
+                    <span id="paper-return-desc" class="text-slate-200">Anda masuk dari lembaran buku portofolio.</span>
+                </div>
+                <button type="button" onclick="returnFromPaper()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>Kembali dari Kertas
+                </button>
+            </div>
+
+            <div class="text-center space-y-6 slow-reveal">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.22em] text-blue-600 font-semibold">Statistik, Galeri &amp; Trofi</p>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mt-1">Portfolio</h2>
+                </div>
+
+                <div class="inline-flex flex-wrap justify-center p-1.5 rounded-2xl bg-white shadow-md border border-slate-200/80 gap-1">
+                    <button type="button" data-tab="stats" onclick="switchPortfolioTab('stats')" class="portfolio-tab flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-500">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Statistik &amp; Win Rate</span>
+                    </button>
+                    <button type="button" data-tab="gallery" onclick="switchPortfolioTab('gallery')" class="portfolio-tab flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-500">
+                        <i class="fa-regular fa-images"></i>
+                        <span>Galeri</span>
+                    </button>
+                    <button type="button" data-tab="trophies" onclick="switchPortfolioTab('trophies')" class="portfolio-tab flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-500">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>Trofi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Statistik & Chart.js -->
+            <div id="tab-stats" class="space-y-8">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-sm slow-reveal stats-text-item" style="--stats-delay: 80ms;">
+                        <p class="text-xs text-slate-500 uppercase font-semibold">Rank Tertinggi</p>
+                        <p class="font-gaming text-lg sm:text-xl font-bold text-slate-900 mt-1">Mythical Glory</p>
+                        <p class="text-amber-600 text-sm font-semibold mt-0.5">65 Bintang</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-sm slow-reveal stats-text-item" style="--stats-delay: 190ms;">
+                        <p class="text-xs text-slate-500 uppercase font-semibold">Total Pertandingan</p>
+                        <p class="font-gaming text-lg sm:text-xl font-bold text-slate-900 mt-1">7,602</p>
+                        <p class="text-blue-600 text-sm font-semibold mt-0.5">Match Veteran</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-sm slow-reveal stats-text-item" style="--stats-delay: 300ms;">
+                        <p class="text-xs text-slate-500 uppercase font-semibold">Title Koleksi</p>
+                        <p class="font-gaming text-lg sm:text-xl font-bold text-slate-900 mt-1">Kolektor Ahli I</p>
+                        <p class="text-purple-600 text-sm font-semibold mt-0.5">Titan Level 1</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 shadow-sm slow-reveal stats-text-item" style="--stats-delay: 410ms;">
+                        <p class="text-xs text-slate-500 uppercase font-semibold">Kharisma &amp; Likes</p>
+                        <p class="font-gaming text-lg sm:text-xl font-bold text-slate-900 mt-1">107.7K</p>
+                        <p class="text-pink-600 text-sm font-semibold mt-0.5">2,799 Likes</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div id="stats-doughnut-card" class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-md flex flex-col justify-between slow-reveal stats-diagram-card">
+                        <div class="flex items-center justify-between mb-4 stats-text-item" style="--stats-delay: 480ms;">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg">Persentase Kemenangan</h3>
+                                <p class="text-xs text-slate-500">Total dari 7,602 Pertandingan</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">All Modes</span>
+                        </div>
+                        <div class="relative w-56 h-56 mx-auto my-2 flex items-center justify-center">
                             <canvas id="winRateDoughnut"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                                 <span id="winRatePercentText" class="font-gaming text-3xl font-black text-slate-900">58.4%</span>
                                 <span class="text-xs text-emerald-600 font-semibold">Win Rate</span>
                             </div>
                         </div>
+                        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <p class="text-xs text-slate-500">Menang (Win)</p>
+                                <p id="winCountText" class="font-gaming font-bold text-emerald-600 text-lg">4,440</p>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                                <p class="text-xs text-slate-500">Kalah (Lose)</p>
+                                <p id="loseCountText" class="font-gaming font-bold text-rose-600 text-lg">3,162</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-md">
-                        <div class="w-full h-64">
+
+                    <div id="stats-bar-card" class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-md flex flex-col justify-between slow-reveal stats-diagram-card">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 stats-text-item" style="--stats-delay: 560ms;">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg">Statistik Win Rate per Role &amp; Mode</h3>
+                                <p class="text-xs text-slate-500">Performa permainan di Ranked &amp; Classic</p>
+                            </div>
+                            <button type="button" onclick="replayChartsAnimation()" class="text-xs font-semibold text-blue-600 hover:underline">
+                                Putar Ulang Grafik
+                            </button>
+                        </div>
+                        <div class="w-full h-64 sm:h-72">
                             <canvas id="winRateBar"></canvas>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 stats-text-item" style="--stats-delay: 640ms;">
+                            <span>Role Andalan: <strong class="text-slate-900">Mage / Mid Lane (64.2%)</strong></span>
+                            <span>Rank saat ini: Mythic 7 ★</span>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div id="tab-gallery" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <img src="20240305_081955_044.jpg" alt="Galeri 1" onclick="openLightbox(this.src, 'Galeri 1')" class="w-full h-60 object-cover rounded-2xl cursor-pointer shadow" />
-                    <img src="IMG_20240305_070249.jpg" alt="Galeri 2" onclick="openLightbox(this.src, 'Galeri 2')" class="w-full h-60 object-cover rounded-2xl cursor-pointer shadow" />
-                    <img src="IMG_20240229_060618.jpg" alt="Galeri 3" onclick="openLightbox(this.src, 'Galeri 3')" class="w-full h-60 object-cover rounded-2xl cursor-pointer shadow" />
+            <!-- Tab 2: Galeri Pribadi & Profil In-Game -->
+            <div id="tab-gallery" class="gallery-scatter-stage hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 pt-4">
+                <article class="gallery-burst-card sm:col-span-2 bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: -2.2deg; --burst-rot: -10deg; --burst-delay: 0ms;">
+                    <img
+                        id="gallery-img-1"
+                        src="20240305_081955_044.jpg"
+                        alt="Santai Menikmati Senja"
+                        onerror="this.onerror=null; this.src='https://placehold.co/960x420/0f172a/f59e0b?text=Golden+Hour+Vibes';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'Santai Menikmati Senja')"
+                        class="w-full h-64 sm:h-80 object-cover rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-4 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-amber-600">Golden Hour</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Santai Menikmati Senja</h3>
+                            <p class="text-sm text-slate-600">Klik foto untuk masuk ke dalam</p>
+                        </div>
+                        <button type="button" onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), document.getElementById('gallery-img-1').src, 'Santai Menikmati Senja')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Masuk</button>
+                    </div>
+                </article>
+
+                <article class="gallery-burst-card bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: 3deg; --burst-rot: 11deg; --burst-delay: 140ms;">
+                    <img
+                        id="gallery-img-2"
+                        src="IMG_20240305_070249.jpg"
+                        alt="Pesona Pantai — King of Spirit"
+                        onerror="this.onerror=null; this.src='https://placehold.co/600x420/0f172a/3b82f6?text=King+Of+Spirit';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'Pesona Pantai — King of Spirit')"
+                        class="w-full h-60 object-cover rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-3.5">
+                        <span class="text-xs font-bold uppercase text-blue-600">King of Spirit</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-0.5">Pesona Pantai</h3>
+                        <p class="text-sm text-slate-600 mt-1">Style santai tapi berkelas</p>
+                    </div>
+                </article>
+
+                <article class="gallery-burst-card bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: -3.5deg; --burst-rot: -12deg; --burst-delay: 260ms;">
+                    <img
+                        id="gallery-img-3"
+                        src="IMG_20240229_060618.jpg"
+                        alt="Rahmat Hidayat — Si Ganteng"
+                        onerror="this.onerror=null; this.src='https://placehold.co/600x420/0f172a/8b5cf6?text=Rahmat+Hidayat';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'Rahmat Hidayat — Si Ganteng')"
+                        class="w-full h-60 object-cover object-top rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-3.5">
+                        <span class="text-xs font-bold uppercase text-purple-600">Si Ganteng</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-0.5">Rahmat Hidayat</h3>
+                        <p class="text-sm text-slate-600 mt-1">Belum Immo tapi tetap percaya diri</p>
+                    </div>
+                </article>
+
+                <article class="gallery-burst-card bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: 2.5deg; --burst-rot: 9deg; --burst-delay: 380ms;">
+                    <img
+                        src="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
+                        alt="King of Spirit — Pantai Selatan"
+                        onerror="this.onerror=null; this.src='https://placehold.co/600x420/0f172a/f59e0b?text=King+of+Spirit';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'King of Spirit — Pantai Selatan')"
+                        class="w-full h-60 object-cover rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-3.5">
+                        <span class="text-xs font-bold uppercase text-amber-600">Barong Edition</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-0.5">King of Spirit</h3>
+                        <p class="text-sm text-slate-600 mt-1">Menatap cakrawala sebelum scrim</p>
+                    </div>
+                </article>
+
+                <article class="gallery-burst-card bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: -2.8deg; --burst-rot: -9deg; --burst-delay: 500ms;">
+                    <img
+                        src="1798358551077.jpg"
+                        alt="Avatar Utama — Ryu sensei"
+                        onerror="this.onerror=null; this.src='https://placehold.co/600x420/0f172a/3b82f6?text=Ryu+sensei';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'Avatar Utama — Ryu sensei')"
+                        class="w-full h-60 object-cover rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-3.5">
+                        <span class="text-xs font-bold uppercase text-indigo-600">Signature</span>
+                        <h3 class="font-bold text-slate-900 text-base mt-0.5">Ryu sensei Portrait</h3>
+                        <p class="text-sm text-slate-600 mt-1">Identitas utama Squad SBR</p>
+                    </div>
+                </article>
+
+                <article class="gallery-burst-card sm:col-span-2 lg:col-span-3 bg-white rounded-3xl p-3 pb-5 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.14)] slow-reveal" style="--rest-rot: 1.4deg; --burst-rot: 6deg; --burst-delay: 620ms;">
+                    <img
+                        id="mlbb-profile-img"
+                        src="game_Screenshot_20261227-201346.jpg"
+                        alt="Profil Mobile Legends 禪|•Ryu sensei"
+                        onerror="this.onerror=null; this.src='https://placehold.co/1200x480/0f172a/f59e0b?text=MLBB+Profile%0AMythical+Glory+65+Stars';"
+                        onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), this.src, 'Profil In-Game — 禪|•Ryu sensei')"
+                        class="w-full h-64 sm:h-80 object-cover rounded-2xl cursor-pointer"
+                    />
+                    <div class="px-2 pt-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase text-emerald-600">In-Game Profile</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Tampilan Profil Mobile Legends</h3>
+                            <p class="text-sm text-slate-600">Rank saat ini: Mythic 7 ★ • Emblem Power Maksimal</p>
+                        </div>
+                        <button type="button" onclick="diveIntoGalleryPhoto(this.closest('.gallery-burst-card'), document.getElementById('mlbb-profile-img').src, 'Profil In-Game — 禪|•Ryu sensei')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Buka Full</button>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Tab 3: Trofi & Prestasi -->
+            <div id="tab-trophies" class="hidden grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-3xl p-6 border border-amber-300 shadow-md space-y-3 slow-reveal">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-lg">Mythical Glory 65★</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Menembus puncak Glory bersama rotasi mid-lane yang konsisten dan disiplin objektif.</p>
                 </div>
-
-                <div id="tab-trophies" class="hidden grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-white rounded-3xl p-6 border border-amber-300 shadow-md">
-                        <h3 class="font-bold text-slate-900 text-lg">Mythical Glory 65★</h3>
-                        <p class="text-sm text-slate-600 mt-1">Puncak rank bersama rotasi konsisten.</p>
+                <div class="bg-white rounded-3xl p-6 border border-blue-200 shadow-md space-y-3 slow-reveal">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-people-group"></i>
                     </div>
-                    <div class="bg-white rounded-3xl p-6 border border-blue-200 shadow-md">
-                        <h3 class="font-bold text-slate-900 text-lg">SBR • Saburai Brothers</h3>
-                        <p class="text-sm text-slate-600 mt-1">Squad mabar &amp; scrim komunitas.</p>
+                    <h3 class="font-bold text-slate-900 text-lg">SBR • Saburai Brothers</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Solid dalam scrim komunitas maupun mabar santai lintas role di wilayah Lampung.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 border border-purple-200 shadow-md space-y-3 slow-reveal">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-medal"></i>
                     </div>
-                    <div class="bg-white rounded-3xl p-6 border border-purple-200 shadow-md">
-                        <h3 class="font-bold text-slate-900 text-lg">Kolektor Ahli I</h3>
-                        <p class="text-sm text-slate-600 mt-1">7.602 pertandingan tercatat.</p>
-                    </div>
+                    <h3 class="font-bold text-slate-900 text-lg">Kolektor Ahli I</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Apresiasi lemari skin dan emblem matang dengan lebih dari 7.600 pertandingan tercatat.</p>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- 4. CONTACT -->
-        <section id="contact" data-slide-index="3" class="deck-section topo-light relative min-h-screen w-full items-center py-24 sm:py-28 px-4 sm:px-8 pb-28 text-slate-900 border-t border-slate-200/80">
-            <div class="max-w-3xl w-full mx-auto bg-white rounded-3xl p-7 shadow-lg border border-slate-200 space-y-4">
-                <h2 class="text-2xl font-extrabold text-slate-900">Kontak &amp; Mabar</h2>
-                <p class="text-sm text-slate-600">ID MLBB: <strong>720926408 (8868)</strong> — IGN: <strong>禪|•Ryu sensei</strong></p>
-                <div class="flex gap-3">
-                    <button type="button" onclick="copyGameId()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Salin ID</button>
-                    <button type="button" onclick="openMabarModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-sm font-bold">Kartu Mabar</button>
+    <!-- ==================== 4. CONTACT & GUESTBOOK SECTION ==================== -->
+    <section id="contact" data-slide-index="3" class="deck-section topo-light relative min-h-screen w-full items-center py-24 sm:py-28 px-4 sm:px-8 pb-28 text-slate-900 border-t border-slate-200/80">
+        <div class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-200/80 slow-reveal">
+                    <h3 class="text-xl font-bold text-slate-900">Kirim Pesan Mabar</h3>
+                    <p class="text-sm text-slate-500 mt-1">Salin ID 720926408 (8868) atau kirim catatan untuk 禪|•Ryu sensei.</p>
+
+                    <form onsubmit="handleContactSubmit(event)" class="mt-5 space-y-3.5">
+                        <input type="text" required placeholder="Nama / IGN Anda" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <input type="text" required placeholder="Role Andalan (Exp / Mid / Gold / Roam / Jungle)" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <textarea rows="3" required placeholder="Pesan atau jadwal mabar..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-md transition-all duration-500">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Pesan
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-lg border border-slate-200/80 space-y-3 slow-reveal">
+                    <h4 class="text-base font-bold text-slate-900">Aksi Cepat</h4>
+                    <button type="button" onclick="copyGameId()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200/70 transition text-left">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-900">Salin ID MLBB</div>
+                            <div class="text-xs text-slate-500">720926408 (8868)</div>
+                        </div>
+                        <i class="fa-regular fa-copy text-blue-600"></i>
+                    </button>
+                    <button type="button" onclick="openMabarModal()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/70 transition text-left">
+                        <div>
+                            <div class="text-sm font-semibold text-amber-950">Buka Kartu Mabar</div>
+                            <div class="text-xs text-amber-700">Squad SBR • Saburai Brothers</div>
+                        </div>
+                        <i class="fa-solid fa-swords text-amber-700"></i>
+                    </button>
                 </div>
             </div>
-        </section>
+
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-200/80 slow-reveal">
+                    <form onsubmit="handleCommentSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-800 mb-1.5">Nama</label>
+                            <input id="comment-name" type="text" required placeholder="Masukkan nama kamu" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-800 mb-1.5">Komentar</label>
+                            <textarea id="comment-text" rows="3" required placeholder="Tulis komentar untuk Ryu sensei..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-md transition-all duration-500">
+                            <i class="fa-solid fa-comment-dots mr-1.5"></i> Kirim Komentar
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-200/80 space-y-4 slow-reveal">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-900">Komentar (<span id="comment-count">0</span>)</h3>
+                        <button type="button" onclick="resetComments()" class="text-xs text-slate-400 hover:text-rose-600 transition">Reset default</button>
+                    </div>
+                    <div id="comments-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </section>
     </div>
 
-    <!-- Swipe Slide Dock -->
+    <!-- Swipe Slide Dock (Bottom Center) -->
     <div id="slide-dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-2 rounded-full bg-slate-950/85 border border-white/15 shadow-2xl pill-nav">
-        <button type="button" onclick="prevDeckSlide()" aria-label="Slide sebelumnya" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">
+        <button type="button" id="prev-slide-btn" onclick="prevDeckSlide()" aria-label="Slide sebelumnya" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition disabled:opacity-35">
             <i class="fa-solid fa-chevron-left"></i>
         </button>
-        <span id="slide-indicator" class="text-[11px] font-semibold text-slate-300 px-2 tabular-nums">1/4</span>
-        <button type="button" onclick="nextDeckSlide()" aria-label="Slide berikutnya" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">
+        <div class="flex items-center gap-1.5 px-1">
+            <button type="button" data-slide-dot="0" onclick="navigateTo('home')" aria-label="Slide Home" class="h-2 w-6 rounded-full bg-blue-500 transition-all duration-500"></button>
+            <button type="button" data-slide-dot="1" onclick="navigateTo('about')" aria-label="Slide About" class="h-2 w-2 rounded-full bg-slate-500 hover:bg-slate-300 transition-all duration-500"></button>
+            <button type="button" data-slide-dot="2" onclick="navigateTo('portfolio')" aria-label="Slide Portfolio" class="h-2 w-2 rounded-full bg-slate-500 hover:bg-slate-300 transition-all duration-500"></button>
+            <button type="button" data-slide-dot="3" onclick="navigateTo('contact')" aria-label="Slide Contact" class="h-2 w-2 rounded-full bg-slate-500 hover:bg-slate-300 transition-all duration-500"></button>
+        </div>
+        <span id="slide-indicator" class="text-[11px] font-semibold text-slate-300 px-1.5 tabular-nums">1/4</span>
+        <button type="button" id="next-slide-btn" onclick="nextDeckSlide()" aria-label="Slide berikutnya" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition disabled:opacity-35">
             <i class="fa-solid fa-chevron-right"></i>
         </button>
     </div>
 
-    <!-- Modal Mabar -->
-    <div id="mabar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-        <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full p-6 border border-white/15 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-gaming font-bold text-xl">AJAK MABAR</h3>
-                <button type="button" onclick="closeMabarModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <!-- Portal Dive-In Overlay (Step 2) -->
+    <div id="paper-portal-overlay" aria-hidden="true">
+        <div class="portal-paper-card space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-700">
+                <span>Portal Kertas • Ryu sensei</span>
+                <i class="fa-solid fa-sparkles"></i>
             </div>
-            <p class="text-sm text-slate-300">ID: <strong class="text-amber-400">720926408 (8868)</strong></p>
-            <button type="button" onclick="closeMabarModal()" class="w-full py-3 rounded-xl bg-slate-800 text-white font-semibold">Tutup</button>
+            <div id="portal-paper-title" class="font-gaming text-2xl sm:text-3xl font-black text-slate-900">58.4% WR</div>
+            <p id="portal-paper-subtitle" class="text-sm text-slate-600">Menarik Anda masuk ke dalam arsip...</p>
         </div>
     </div>
 
-    <!-- Lightbox -->
-    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
-        <div class="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-white/15">
+    <!-- Modal Ajak Mabar -->
+    <div id="mabar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-gaming font-bold text-xl">AJAK MABAR</h3>
+                <button type="button" onclick="closeMabarModal()" aria-label="Tutup modal" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p class="text-slate-300 text-sm mb-4">
+                Salin ID Mobile Legends di bawah ini dan langsung add friend. Jangan lupa tulis pesan biar langsung di-acc!
+            </p>
+            <div class="bg-slate-950 rounded-xl p-4 border border-white/10 flex items-center justify-between mb-5">
+                <div>
+                    <p class="text-xs text-slate-400">IGN: 禪|•Ryu sensei</p>
+                    <p class="font-gaming font-bold text-lg text-amber-400">720926408 (8868)</p>
+                </div>
+                <button type="button" onclick="copyGameId()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+                    Salin ID
+                </button>
+            </div>
+            <button type="button" onclick="closeMabarModal()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Lightbox Galeri -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
-                <p id="lightbox-caption" class="text-sm font-semibold text-white">Preview Foto</p>
-                <button type="button" onclick="closeLightbox()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <p id="lightbox-caption" class="text-sm font-semibold text-white truncate">Preview Foto</p>
+                <button type="button" onclick="closeLightbox()" aria-label="Tutup preview foto" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
             </div>
             <div class="bg-slate-950 flex items-center justify-center p-2">
                 <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] w-auto object-contain rounded-xl" />
@@ -532,90 +1184,151 @@
         </div>
     </div>
 
-    <!-- Toast -->
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold shadow-xl text-sm">
-        <i class="fa-solid fa-circle-check"></i>
-        <span id="toast-message">Berhasil!</span>
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">ID 720926408 (8868) berhasil disalin!</span>
     </div>
 
     <!-- Musik Latar -->
-    <audio id="bg-music" loop preload="metadata">
-        <source src="./Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
+    <audio id="bg-music" loop preload="auto">
+        <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
     </audio>
+
     <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-950/85 border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition">
         <i id="music-icon" class="fa-solid fa-music text-blue-400"></i>
-        <span id="music-label" class="text-xs font-semibold">Putar Musik</span>
+        <span id="music-label" class="text-xs font-semibold tracking-wide">Putar Musik</span>
     </button>
 
     <script>
-        const deckOrder = ['home', 'about', 'portfolio', 'contact'];
-        let currentDeckIndex = 0;
-        let isUltraSlow = false;
-        let audioUnlocked = false;
+        const COMMENTS_KEY = 'ryu_sensei_portfolio_comments_v1';
+        const SPEED_KEY = 'ryu_sensei_motion_speed_v1';
+        const winRateBarTargets = [59.8, 56.5, 64.2, 57.0, 61.4, 54.8];
+
+        const defaultComments = [
+            { name: 'Raka SBR', text: 'Rotasi mid-lane Ryu sensei selalu tepat waktu, gas push Glory lagi!', time: '2 jam lalu' },
+            { name: 'Nadia Lampung', text: 'Keren banget efek kertasnya, berasa masuk ke dalam buku profil.', time: 'Kemarin' },
+        ];
+
+        let comments = [...defaultComments];
+        let toastTimeoutId = null;
         let winRateDoughnutChart = null;
         let winRateBarChart = null;
-        let toastTimeoutId = null;
+        let barWaveAnimFrameId = null;
+        let isUltraSlow = false;
+        let activeExtractedFolder = null;
+        let portalDiveTimeoutId = null;
+        let portalFinishTimeoutId = null;
+        let statsDiveTimeoutId = null;
+        let statsChartStartTimeoutId = null;
+        let percentAnimFrameId = null;
 
-        function showToast(msg) {
+        const deckOrder = ['home', 'about', 'portfolio', 'contact'];
+        let currentDeckIndex = 0;
+        let slideLeaveTimeoutId = null;
+        let slideEnterTimeoutId = null;
+        let touchSwipeStartX = 0;
+        let touchSwipeStartY = 0;
+        let isTouchSwiping = false;
+        let preloaderIntervalId = null;
+        let preloaderFallbackTimeoutId = null;
+        let preloaderDismissed = false;
+
+        /**
+         * Menampilkan notifikasi toast sementara di pojok kanan bawah.
+         */
+        function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
-            const txt = document.getElementById('toast-message');
-            if (!toast || !txt) return;
-            txt.textContent = msg;
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMessage || !toastIcon) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('bg-emerald-600', 'bg-rose-600');
+            toast.classList.add(variant === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+            toastIcon.className = variant === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+
             toast.classList.remove('hidden');
             toast.classList.add('flex');
-            clearTimeout(toastTimeoutId);
+
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
             toastTimeoutId = setTimeout(() => {
                 toast.classList.add('hidden');
                 toast.classList.remove('flex');
-            }, 2400);
+            }, 2600);
         }
 
-        function copyGameId() {
+        /**
+         * Menyalin ID MLBB ke clipboard dengan fallback execCommand.
+         */
+        async function copyGameId() {
             const idText = '720926408 (8868)';
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(idText).then(() => showToast('ID disalin: ' + idText)).catch(() => showToast(idText));
-            } else {
-                showToast(idText);
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(idText);
+                    showToast(`ID ${idText} berhasil disalin!`);
+                    return;
+                }
+            } catch (_) {}
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = idText;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                const copied = document.execCommand('copy');
+                showToast(copied ? `ID ${idText} berhasil disalin!` : `Salin manual: ${idText}`, copied ? 'success' : 'error');
+            } catch (_) {
+                showToast('Gagal menyalin ID.', 'error');
+            } finally {
+                document.body.removeChild(tempInput);
             }
         }
 
         function openMabarModal() {
-            const m = document.getElementById('mabar-modal');
-            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        }
-        function closeMabarModal() {
-            const m = document.getElementById('mabar-modal');
-            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        }
-        function openLightbox(src, cap) {
-            const m = document.getElementById('lightbox-modal');
-            const img = document.getElementById('lightbox-img');
-            const c = document.getElementById('lightbox-caption');
-            if (img) img.src = src;
-            if (c) c.textContent = cap || 'Preview';
-            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        }
-        function closeLightbox() {
-            const m = document.getElementById('lightbox-modal');
-            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            const modal = document.getElementById('mabar-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        function setMusicUI(playing, text) {
+        function closeMabarModal() {
+            const modal = document.getElementById('mabar-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openLightbox(src, caption) {
+            const modal = document.getElementById('lightbox-modal');
+            const img = document.getElementById('lightbox-img');
+            const cap = document.getElementById('lightbox-caption');
+            if (!modal || !src) return;
+            if (img) img.src = src;
+            if (cap) cap.textContent = caption || 'Preview Foto';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setMusicPlayingUI(isPlaying, labelText) {
             const icon = document.getElementById('music-icon');
             const label = document.getElementById('music-label');
-            if (icon) icon.className = playing ? 'fa-solid fa-pause text-amber-400' : 'fa-solid fa-music text-blue-400';
-            if (label) label.textContent = text;
-        }
-
-        function unlockAudioOnce() {
-            if (audioUnlocked) return;
-            const audio = document.getElementById('bg-music');
-            if (!audio) return;
-            audio.volume = 0.85;
-            audio.play().then(() => {
-                audioUnlocked = true;
-                setMusicUI(true, 'Jeda Musik');
-            }).catch(() => {});
+            const btn = document.getElementById('music-toggle-btn');
+            if (!icon || !label || !btn) return;
+            icon.className = isPlaying ? 'fa-solid fa-pause text-amber-400' : 'fa-solid fa-music text-blue-400';
+            label.textContent = labelText;
+            btn.classList.toggle('border-amber-500/50', isPlaying);
+            btn.classList.toggle('border-blue-500/40', !isPlaying);
         }
 
         function toggleMusic() {
@@ -623,13 +1336,12 @@
             if (!audio) return;
             if (audio.paused) {
                 audio.volume = 0.85;
-                audio.play().then(() => {
-                    audioUnlocked = true;
-                    setMusicUI(true, 'Jeda Musik');
-                }).catch(() => showToast('Audio gagal diputar di browser ini.'));
+                audio.play().then(() => setMusicPlayingUI(true, 'Jeda Musik')).catch(() => {
+                    showToast('File audio lokal tidak ditemukan di preview.', 'error');
+                });
             } else {
                 audio.pause();
-                setMusicUI(false, 'Putar Musik');
+                setMusicPlayingUI(false, 'Putar Musik');
             }
         }
 
@@ -638,48 +1350,283 @@
             document.body.classList.toggle('motion-ultra-slow', isUltraSlow);
             const btn = document.getElementById('speed-toggle');
             if (btn) btn.textContent = isUltraSlow ? 'Sangat Lambat' : 'Lambat';
+            try { localStorage.setItem(SPEED_KEY, isUltraSlow ? 'ultra' : 'slow'); } catch (_) {}
+            showToast(isUltraSlow ? 'Mode transisi: Sangat Lambat' : 'Mode transisi: Lambat');
+            animateBarChartSlow();
         }
 
+        /* ==================== PRELOADER CONTROLLER ==================== */
+        function updatePreloaderProgress(pct, statusText) {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            const bar = document.getElementById('preloader-bar');
+            const pctVideo = document.getElementById('preloader-percent-video');
+            const pctFallback = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status-text');
+            if (bar) bar.style.width = `${clamped}%`;
+            if (pctVideo) pctVideo.textContent = `${clamped}%`;
+            if (pctFallback) pctFallback.textContent = `${clamped}%`;
+            if (statusEl && statusText) statusEl.textContent = statusText;
+        }
+
+        function dismissPreloader() {
+            if (preloaderDismissed) return;
+            preloaderDismissed = true;
+            if (preloaderIntervalId) clearInterval(preloaderIntervalId);
+            if (preloaderFallbackTimeoutId) clearTimeout(preloaderFallbackTimeoutId);
+
+            updatePreloaderProgress(100, 'Siap!');
+            const preloader = document.getElementById('page-preloader');
+            const video = document.getElementById('preloader-video');
+            if (video) {
+                try { video.pause(); } catch (_) {}
+            }
+            if (preloader) {
+                preloader.classList.add('is-done');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 750);
+            }
+        }
+
+        function skipPreloaderVideo() {
+            dismissPreloader();
+        }
+
+        function initPreloader() {
+            const video = document.getElementById('preloader-video');
+            const fallback = document.getElementById('preloader-fallback');
+            let progress = 8;
+            updatePreloaderProgress(progress, 'Mobile Legends Loading...');
+
+            preloaderIntervalId = setInterval(() => {
+                if (preloaderDismissed) return;
+                if (video && video.duration > 0 && !video.paused && !video.ended) {
+                    progress = (video.currentTime / video.duration) * 100;
+                    updatePreloaderProgress(progress, 'Memuat intro...');
+                } else {
+                    progress = Math.min(92, progress + 9);
+                    updatePreloaderProgress(progress, 'Menyiapkan arsip...');
+                }
+            }, 180);
+
+            if (video) {
+                video.addEventListener('ended', dismissPreloader);
+                video.addEventListener('error', () => {
+                    if (fallback) fallback.classList.remove('hidden');
+                });
+                const playPromise = video.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(() => {
+                        if (fallback) fallback.classList.remove('hidden');
+                    });
+                }
+            }
+
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1500);
+        }
+
+        /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
+        function syncFolderExtractionUI() {
+            document.querySelectorAll('[data-folder]').forEach((card) => {
+                const key = card.getAttribute('data-folder');
+                const extracted = key === activeExtractedFolder;
+                card.classList.toggle('is-extracted', extracted);
+                const hint = card.querySelector('[data-folder-hint]');
+                if (hint) {
+                    hint.textContent = extracted
+                        ? 'Kertas keluar! Klik kertas untuk masuk (klik buku lagi untuk simpan)'
+                        : 'Klik buku untuk tarik kertas';
+                }
+            });
+        }
+
+        function handleFolderClick(key, event) {
+            if (event && event.target && event.target.closest('[data-paper-tab]')) return;
+            activeExtractedFolder = activeExtractedFolder === key ? null : key;
+            syncFolderExtractionUI();
+            if (activeExtractedFolder === key) {
+                showToast('Kertas keluar dari buku — klik kertasnya untuk masuk ke dalam.');
+            }
+        }
+
+        function openFolderDirect(key, event) {
+            if (event) event.stopPropagation();
+            const returnBar = document.getElementById('paper-return-bar');
+            if (returnBar) {
+                returnBar.classList.add('hidden');
+                returnBar.classList.remove('flex');
+            }
+            navigateTo('portfolio', key);
+        }
+
+        function handlePaperClick(key, title, subtitle, event) {
+            if (event) event.stopPropagation();
+            if (activeExtractedFolder !== key) {
+                activeExtractedFolder = key;
+                syncFolderExtractionUI();
+                showToast('Kertas ditarik keluar! Klik sekali lagi untuk masuk ke dalam.');
+                return;
+            }
+
+            const overlay = document.getElementById('paper-portal-overlay');
+            const titleEl = document.getElementById('portal-paper-title');
+            const subEl = document.getElementById('portal-paper-subtitle');
+            if (!overlay) {
+                openFolderDirect(key);
+                return;
+            }
+
+            if (portalDiveTimeoutId) clearTimeout(portalDiveTimeoutId);
+            if (portalFinishTimeoutId) clearTimeout(portalFinishTimeoutId);
+
+            if (titleEl) titleEl.textContent = title;
+            if (subEl) subEl.textContent = subtitle;
+
+            overlay.classList.remove('is-diving');
+            overlay.classList.add('is-active');
+
+            const diveDelay = isUltraSlow ? 420 : 280;
+            const totalDuration = isUltraSlow ? 1350 : 950;
+
+            portalDiveTimeoutId = setTimeout(() => {
+                overlay.classList.add('is-diving');
+            }, diveDelay);
+
+            portalFinishTimeoutId = setTimeout(() => {
+                const returnBar = document.getElementById('paper-return-bar');
+                const badge = document.getElementById('paper-return-badge');
+                const desc = document.getElementById('paper-return-desc');
+                if (returnBar && badge && desc) {
+                    badge.textContent = title;
+                    desc.textContent = subtitle;
+                    returnBar.classList.remove('hidden');
+                    returnBar.classList.add('flex');
+                }
+                navigateTo('portfolio', key);
+                activeExtractedFolder = null;
+                syncFolderExtractionUI();
+                overlay.classList.remove('is-active', 'is-diving');
+            }, totalDuration);
+        }
+
+        function returnFromPaper() {
+            const returnBar = document.getElementById('paper-return-bar');
+            if (returnBar) {
+                returnBar.classList.add('hidden');
+                returnBar.classList.remove('flex');
+            }
+            navigateTo('about');
+        }
+
+        /* ==================== SLIDE DECK NAVIGATION ==================== */
         function navigateTo(sectionId, tab = null) {
             if (tab) switchPortfolioTab(tab);
-            const idx = deckOrder.indexOf(sectionId);
-            if (idx === -1) return;
-            currentDeckIndex = idx;
+            const targetIndex = deckOrder.indexOf(sectionId);
+            if (targetIndex === -1) return;
+
+            const currentId = deckOrder[currentDeckIndex];
+            const currentEl = document.getElementById(currentId);
+            const nextEl = document.getElementById(sectionId);
+
+            if (!nextEl) return;
+
+            if (targetIndex === currentDeckIndex) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateActiveNav(sectionId);
+                updateSlideDock();
+                return;
+            }
+
+            const direction = targetIndex > currentDeckIndex ? 'forward' : 'backward';
+
+            if (slideLeaveTimeoutId) clearTimeout(slideLeaveTimeoutId);
+            if (slideEnterTimeoutId) clearTimeout(slideEnterTimeoutId);
 
             deckOrder.forEach((id) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.classList.remove('is-current', 'is-entering-right', 'is-entering-left');
+                el.classList.remove('is-current', 'is-leaving-left', 'is-leaving-right', 'is-entering-left', 'is-entering-right');
+                el.setAttribute('aria-hidden', id === sectionId ? 'false' : 'true');
             });
 
-            const nextEl = document.getElementById(sectionId);
-            if (nextEl) {
-                nextEl.classList.add('is-current', 'is-entering-right');
-                nextEl.querySelectorAll('.slow-reveal').forEach((el) => el.classList.add('is-visible'));
+            if (currentEl) {
+                currentEl.classList.add(direction === 'forward' ? 'is-leaving-left' : 'is-leaving-right');
+                slideLeaveTimeoutId = setTimeout(() => {
+                    currentEl.classList.remove('is-leaving-left', 'is-leaving-right');
+                }, 40);
             }
 
-            document.querySelectorAll('.nav-pill').forEach((btn) => {
-                const active = btn.dataset.nav === sectionId;
-                btn.classList.toggle('bg-blue-600', active);
-                btn.classList.toggle('text-white', active);
-            });
+            nextEl.classList.add('is-current', direction === 'forward' ? 'is-entering-right' : 'is-entering-left');
+            nextEl.setAttribute('aria-hidden', 'false');
+            window.scrollTo({ top: 0, behavior: 'auto' });
 
-            const ind = document.getElementById('slide-indicator');
-            if (ind) ind.textContent = (currentDeckIndex + 1) + '/' + deckOrder.length;
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            if (sectionId === 'portfolio') initCharts();
+            slideEnterTimeoutId = setTimeout(() => {
+                nextEl.classList.remove('is-entering-left', 'is-entering-right');
+            }, isUltraSlow ? 1700 : 1100);
+
+            currentDeckIndex = targetIndex;
+            updateActiveNav(sectionId);
+            updateSlideDock();
+            revealSectionItems(nextEl);
+
+            if (sectionId === 'portfolio') {
+                initCharts();
+            }
         }
 
-        function nextDeckSlide() { navigateTo(deckOrder[(currentDeckIndex + 1) % deckOrder.length]); }
-        function prevDeckSlide() { navigateTo(deckOrder[(currentDeckIndex - 1 + deckOrder.length) % deckOrder.length]); }
+        function revealSectionItems(sectionEl) {
+            if (!sectionEl) return;
+            sectionEl.querySelectorAll('.slow-reveal').forEach((el, idx) => {
+                el.classList.remove('is-visible');
+                setTimeout(() => {
+                    el.classList.add('is-visible');
+                }, Math.min(idx * 90, 420));
+            });
+        }
 
+        function nextDeckSlide() {
+            const nextIdx = (currentDeckIndex + 1) % deckOrder.length;
+            navigateTo(deckOrder[nextIdx]);
+        }
+
+        function prevDeckSlide() {
+            const prevIdx = (currentDeckIndex - 1 + deckOrder.length) % deckOrder.length;
+            navigateTo(deckOrder[prevIdx]);
+        }
+
+        function updateSlideDock() {
+            const indicator = document.getElementById('slide-indicator');
+            if (indicator) indicator.textContent = `${currentDeckIndex + 1}/${deckOrder.length}`;
+
+            document.querySelectorAll('[data-slide-dot]').forEach((dot) => {
+                const idx = Number(dot.dataset.slideDot);
+                const active = idx === currentDeckIndex;
+                dot.className = active
+                    ? 'h-2 w-6 rounded-full bg-blue-500 transition-all duration-500'
+                    : 'h-2 w-2 rounded-full bg-slate-500 hover:bg-slate-300 transition-all duration-500';
+            });
+        }
+
+        function updateActiveNav(activeId) {
+            document.querySelectorAll('.nav-pill').forEach((btn) => {
+                const active = btn.dataset.nav === activeId;
+                btn.classList.toggle('bg-blue-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow-md', active);
+            });
+        }
+
+        /* ==================== PORTFOLIO TABS & CHARTS ==================== */
         function switchPortfolioTab(tab) {
             document.querySelectorAll('.portfolio-tab').forEach((btn) => {
                 const active = btn.dataset.tab === tab;
-                btn.className = 'portfolio-tab px-5 py-2.5 rounded-xl text-sm font-semibold ' + (active ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100');
+                btn.className = `portfolio-tab flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-500 ${
+                    active ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'
+                }`;
             });
+
             ['stats', 'gallery', 'trophies'].forEach((name) => {
-                const el = document.getElementById('tab-' + name);
+                const el = document.getElementById(`tab-${name}`);
                 if (!el) return;
                 if (name === tab) {
                     el.classList.remove('hidden');
@@ -689,60 +1636,245 @@
                     el.classList.remove('grid');
                 }
             });
-            if (tab === 'stats') initCharts();
+
+            observeReveals();
+            if (tab === 'stats') {
+                initCharts();
+                triggerStatsDiveIn();
+            }
+            if (tab === 'gallery') triggerGalleryBurst();
+        }
+
+        function triggerGalleryBurst() {
+            const tabGallery = document.getElementById('tab-gallery');
+            if (!tabGallery) return;
+            tabGallery.classList.remove('is-diving-others');
+            const cards = tabGallery.querySelectorAll('.gallery-burst-card');
+            const duration = isUltraSlow ? '2.05s' : '1.25s';
+
+            cards.forEach((card) => {
+                card.classList.add('is-visible');
+                card.classList.remove('is-bursting', 'is-diving-in');
+                card.style.setProperty('--burst-duration', duration);
+                void card.offsetWidth;
+                card.classList.add('is-bursting');
+            });
+        }
+
+        function diveIntoGalleryPhoto(cardEl, src, caption) {
+            const tabGallery = document.getElementById('tab-gallery');
+            const overlay = document.getElementById('paper-portal-overlay');
+            const titleEl = document.getElementById('portal-paper-title');
+            const subEl = document.getElementById('portal-paper-subtitle');
+
+            if (tabGallery) tabGallery.classList.add('is-diving-others');
+            if (cardEl) cardEl.classList.add('is-diving-in');
+
+            if (!overlay) {
+                openLightbox(src, caption);
+                return;
+            }
+
+            if (portalDiveTimeoutId) clearTimeout(portalDiveTimeoutId);
+            if (portalFinishTimeoutId) clearTimeout(portalFinishTimeoutId);
+
+            if (titleEl) titleEl.textContent = caption || 'Galeri Foto';
+            if (subEl) subEl.textContent = 'Masuk ke dalam foto pilihan...';
+
+            overlay.classList.remove('is-diving');
+            overlay.classList.add('is-active');
+
+            portalDiveTimeoutId = setTimeout(() => {
+                overlay.classList.add('is-diving');
+            }, isUltraSlow ? 360 : 220);
+
+            portalFinishTimeoutId = setTimeout(() => {
+                overlay.classList.remove('is-active', 'is-diving');
+                if (tabGallery) tabGallery.classList.remove('is-diving-others');
+                if (cardEl) cardEl.classList.remove('is-diving-in');
+                openLightbox(src, caption);
+            }, isUltraSlow ? 1150 : 760);
+        }
+
+        function animateStatsNumbers(duration = 1750) {
+            const targetPercent = 58.4;
+            const targetWin = 4440;
+            const targetLose = 3162;
+
+            if (percentAnimFrameId) cancelAnimationFrame(percentAnimFrameId);
+
+            const percentEl = document.getElementById('winRatePercentText');
+            const winEl = document.getElementById('winCountText');
+            const loseEl = document.getElementById('loseCountText');
+            const startTime = performance.now();
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const tick = (now) => {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const eased = easeOutCubic(progress);
+
+                if (percentEl) percentEl.textContent = `${(targetPercent * eased).toFixed(1)}%`;
+                if (winEl) winEl.textContent = Math.round(targetWin * eased).toLocaleString('en-US');
+                if (loseEl) loseEl.textContent = Math.round(targetLose * eased).toLocaleString('en-US');
+
+                if (progress < 1) {
+                    percentAnimFrameId = requestAnimationFrame(tick);
+                } else {
+                    if (percentEl) percentEl.textContent = '58.4%';
+                    if (winEl) winEl.textContent = '4,440';
+                    if (loseEl) loseEl.textContent = '3,162';
+                }
+            };
+
+            percentAnimFrameId = requestAnimationFrame(tick);
+        }
+
+        function triggerStatsDiveIn() {
+            const tabStats = document.getElementById('tab-stats');
+            if (!tabStats) return;
+
+            if (statsDiveTimeoutId) clearTimeout(statsDiveTimeoutId);
+            if (statsChartStartTimeoutId) clearTimeout(statsChartStartTimeoutId);
+
+            tabStats.classList.remove('stats-dive-active', 'is-entering-diagram');
+            void tabStats.offsetWidth;
+            tabStats.classList.add('stats-dive-active');
+
+            const textDelay = isUltraSlow ? 760 : 520;
+            const chartDelay = isUltraSlow ? 1050 : 720;
+
+            statsDiveTimeoutId = setTimeout(() => {
+                tabStats.classList.add('is-entering-diagram');
+            }, textDelay);
+
+            statsChartStartTimeoutId = setTimeout(() => {
+                replayChartsAnimation();
+            }, chartDelay);
         }
 
         function initCharts() {
             if (typeof Chart === 'undefined') return;
-            const dCtx = document.getElementById('winRateDoughnut');
-            if (dCtx && !winRateDoughnutChart) {
-                winRateDoughnutChart = new Chart(dCtx.getContext('2d'), {
+            const doughnutCanvas = document.getElementById('winRateDoughnut');
+            if (doughnutCanvas && !winRateDoughnutChart) {
+                winRateDoughnutChart = new Chart(doughnutCanvas.getContext('2d'), {
                     type: 'doughnut',
                     data: {
                         labels: ['Menang', 'Kalah'],
-                        datasets: [{ data: [4440, 3162], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 3 }],
+                        datasets: [{
+                            data: [4440, 3162],
+                            backgroundColor: ['rgba(16, 185, 129, 0.92)', 'rgba(244, 63, 94, 0.78)'],
+                            borderColor: '#ffffff',
+                            borderWidth: 4,
+                        }],
                     },
-                    options: { responsive: true, maintainAspectRatio: false, cutout: '74%', plugins: { legend: { display: false } } },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '74%',
+                        animation: { duration: 1800, easing: 'easeInOutCubic' },
+                        plugins: { legend: { display: false } },
+                    },
                 });
             }
-            const bCtx = document.getElementById('winRateBar');
-            if (bCtx && !winRateBarChart) {
-                winRateBarChart = new Chart(bCtx.getContext('2d'), {
+
+            const barCanvas = document.getElementById('winRateBar');
+            if (barCanvas && !winRateBarChart) {
+                winRateBarChart = new Chart(barCanvas.getContext('2d'), {
                     type: 'bar',
                     data: {
                         labels: ['Ranked', 'Classic', 'Mage', 'Fighter', 'Jungler', 'Roam'],
-                        datasets: [{ label: 'Win Rate (%)', data: [59.8, 56.5, 64.2, 57.0, 61.4, 54.8], backgroundColor: '#3b82f6', borderRadius: 8 }],
+                        datasets: [{
+                            label: 'Win Rate (%)',
+                            data: [0, 0, 0, 0, 0, 0],
+                            backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#0ea5e9'],
+                            borderRadius: 10,
+                            borderSkipped: false,
+                            barPercentage: 0.65,
+                        }],
                     },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } },
+                            x: { grid: { display: false } },
+                        },
+                    },
                 });
             }
+            animateBarChartSlow();
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const deck = document.getElementById('slide-deck');
-            if (deck) {
-                let startX = 0, startY = 0;
-                deck.addEventListener('touchstart', (e) => {
-                    if (e.touches && e.touches.length === 1) {
-                        startX = e.touches[0].clientX;
-                        startY = e.touches[0].clientY;
-                    }
-                }, { passive: true });
-                deck.addEventListener('touchend', (e) => {
-                    if (!e.changedTouches || !e.changedTouches.length) return;
-                    const dx = e.changedTouches[0].clientX - startX;
-                    const dy = e.changedTouches[0].clientY - startY;
-                    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-                        if (dx < 0) nextDeckSlide();
-                        else prevDeckSlide();
-                    }
-                }, { passive: true });
+        function animateBarChartSlow() {
+            if (!winRateBarChart) return;
+            if (barWaveAnimFrameId) cancelAnimationFrame(barWaveAnimFrameId);
+
+            const startTime = performance.now();
+            const duration = isUltraSlow ? 2800 : 1900;
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                let active = false;
+                winRateBarChart.data.datasets[0].data = winRateBarTargets.map((target, idx) => {
+                    const delay = idx * 120;
+                    const p = Math.max(0, Math.min(1, (elapsed - delay) / duration));
+                    if (p < 1) active = true;
+                    return Number((target * easeOutCubic(p)).toFixed(2));
+                });
+                winRateBarChart.update('none');
+                if (active) barWaveAnimFrameId = requestAnimationFrame(step);
+            };
+            barWaveAnimFrameId = requestAnimationFrame(step);
+        }
+
+        function replayChartsAnimation() {
+            const duration = isUltraSlow ? 2600 : 1850;
+            animateStatsNumbers(duration);
+            if (winRateDoughnutChart) {
+                winRateDoughnutChart.options.animation = {
+                    duration,
+                    easing: 'easeInOutCubic',
+                    animateRotate: true,
+                    animateScale: true,
+                };
+                winRateDoughnutChart.reset();
+                winRateDoughnutChart.update();
             }
-            document.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
-            switchPortfolioTab('stats');
-            navigateTo('home');
-        });
-    </script>
-</body>
-</html>
-```
+            animateBarChartSlow();
+        }
+
+        /* ==================== GUESTBOOK & CONTACT ==================== */
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Pesan mabar berhasil dikirim!');
+        }
+
+        function loadComments() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length) comments = saved;
+            } catch (_) {}
+            renderComments();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+
+        function renderComments() {
+            const listEl = document.getElementById('comments-list');
+            const countEl = document.getElementById('comment-count');
+            if (!listEl) return;
+
+            if (countEl) countEl.textContent = String(comments.length);
+
+            if (!comments.length) {
+                listEl.innerHTML = '<p class="text-sm text-slate-400 italic">Belum ada komentar. Jadilah yang pertama!</p>';
+                return;
+         
