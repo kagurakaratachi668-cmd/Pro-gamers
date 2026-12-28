@@ -66,7 +66,7 @@
             width: 100%;
             min-height: 100vh;
             overflow-x: clip;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
         }
 
         .deck-section {
@@ -557,7 +557,7 @@
 
             <button
                 type="button"
-                onclick="var p=document.getElementById('page-preloader');if(p){p.classList.add('is-done');p.style.display='none';}"
+                onclick="var p=document.getElementById('page-preloader');if(p){p.classList.add('is-done');p.style.display='none';}if(typeof unlockAudioOnce==='function')unlockAudioOnce();"
                 class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 border border-white/15 transition"
             >
                 Masuk ke Portofolio
@@ -1240,8 +1240,8 @@
     </div>
 
     <!-- Musik Latar -->
-    <audio id="bg-music" loop preload="auto">
-        <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
+    <audio id="bg-music" loop preload="metadata">
+        <source src="./Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
     </audio>
 
     <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-950/85 border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition">
@@ -1273,6 +1273,8 @@
         let percentAnimFrameId = null;
         let winCountAnimFrameId = null;
         let loseCountAnimFrameId = null;
+        let audioUnlocked = false;
+        let audioLoadFailed = false;
 
         const deckOrder = ['home', 'about', 'portfolio', 'contact'];
         let currentDeckIndex = 0;
@@ -1376,13 +1378,31 @@
             btn.classList.toggle('border-blue-500/40', !isPlaying);
         }
 
+        function unlockAudioOnce() {
+            if (audioUnlocked || audioLoadFailed) return;
+            const audio = document.getElementById('bg-music');
+            if (!audio) return;
+            audio.volume = 0.85;
+            audio.play().then(() => {
+                audioUnlocked = true;
+                setMusicPlayingUI(true, 'Jeda Musik');
+            }).catch(() => {});
+        }
+
         function toggleMusic() {
             const audio = document.getElementById('bg-music');
             if (!audio) return;
             if (audio.paused) {
                 audio.volume = 0.85;
-                audio.play().then(() => setMusicPlayingUI(true, 'Jeda Musik')).catch(() => {
-                    showToast('File audio lokal tidak ditemukan di preview.', 'error');
+                audio.play().then(() => {
+                    audioUnlocked = true;
+                    audioLoadFailed = false;
+                    setMusicPlayingUI(true, 'Jeda Musik');
+                    showToast('Musik latar diputar.');
+                }).catch(() => {
+                    audioLoadFailed = true;
+                    setMusicPlayingUI(false, 'Audio Tidak Ada');
+                    showToast('File Ssstik.io_1798382684381.mp3 tidak ditemukan atau diblokir browser.', 'error');
                 });
             } else {
                 audio.pause();
@@ -1865,27 +1885,4 @@
         function handleCommentSubmit(e) {
             e.preventDefault();
             const nameInput = document.getElementById('comment-name');
-            const textInput = document.getElementById('comment-text');
-            if (!nameInput || !textInput) return;
-
-            const name = nameInput.value.trim();
-            const text = textInput.value.trim();
-            if (!name || !text) return;
-
-            comments.unshift({ name, text, time: 'Baru saja' });
-            try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch (_) {}
-            renderComments();
-            e.target.reset();
-            showToast('Komentar berhasil ditambahkan!');
-        }
-
-        function resetComments() {
-            comments = [...defaultComments];
-            try { localStorage.removeItem(COMMENTS_KEY); } catch (_) {}
-            renderComments();
-            showToast('Komentar dikembalikan ke default.');
-        }
-
-        function initSlideDeckSwipe() {
-            const deck = document.getElementById('slide-deck');
-            if (!d
+            const textInput = document.getElementById('comment
