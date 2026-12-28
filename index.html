@@ -471,6 +471,11 @@ html
             visibility: hidden;
             pointer-events: none;
         }
+        #preloader-skip-btn {
+            z-index: 120;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
         @keyframes loaderPulseRing {
             0% {
                 transform: scale(0.92);
@@ -514,7 +519,7 @@ html
         <!-- Video Intro Mobile Legends -->
         <video
             id="preloader-video"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="absolute inset-0 w-full h-full object-cover pointer-events-none"
             autoplay
             muted
             playsinline
@@ -533,13 +538,14 @@ html
             type="button"
             id="preloader-skip-btn"
             onclick="skipPreloaderVideo()"
-            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
+            onpointerup="skipPreloaderVideo()"
+            class="fixed top-5 right-5 z-[120] px-4 py-2 rounded-full bg-slate-950/85 hover:bg-slate-900 text-white text-xs font-semibold border border-white/25 backdrop-blur-md transition cursor-pointer"
         >
             Lewati <i class="fa-solid fa-forward-step ml-1"></i>
         </button>
 
         <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
-        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
+        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4 pointer-events-none">
             <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_45px_rgba(59,130,246,0.35)]">
                 <div class="loader-ring"></div>
                 <span class="font-gaming font-black text-3xl text-slate-950">R</span>
@@ -552,7 +558,7 @@ html
         </div>
 
         <!-- Bar Progres Bawah -->
-        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2">
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2 pointer-events-none">
             <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
                 <span id="preloader-status-text">Mobile Legends Loading...</span>
                 <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
@@ -1382,21 +1388,32 @@ html
             }
             if (preloader) {
                 preloader.classList.add('is-done');
+                preloader.style.pointerEvents = 'none';
                 setTimeout(() => {
                     preloader.style.display = 'none';
-                }, 750);
+                }, 450);
             }
         }
 
-        function skipPreloaderVideo() {
+        function skipPreloaderVideo(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
             dismissPreloader();
         }
 
         function initPreloader() {
             const video = document.getElementById('preloader-video');
             const fallback = document.getElementById('preloader-fallback');
+            const skipBtn = document.getElementById('preloader-skip-btn');
             let progress = 8;
             updatePreloaderProgress(progress, 'Mobile Legends Loading...');
+
+            if (skipBtn) {
+                skipBtn.addEventListener('click', skipPreloaderVideo);
+                skipBtn.addEventListener('touchend', skipPreloaderVideo, { passive: false });
+            }
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
@@ -1412,11 +1429,13 @@ html
             if (video) {
                 video.addEventListener('ended', dismissPreloader);
                 video.addEventListener('error', () => {
+                    video.classList.add('hidden');
                     if (fallback) fallback.classList.remove('hidden');
                 });
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
                     playPromise.catch(() => {
+                        video.classList.add('hidden');
                         if (fallback) fallback.classList.remove('hidden');
                     });
                 }
@@ -1855,26 +1874,4 @@ html
 
         function loadComments() {
             try {
-                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
-                if (Array.isArray(saved) && saved.length) comments = saved;
-            } catch (_) {}
-            renderComments();
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = String(text ?? '');
-            return div.innerHTML;
-        }
-
-        function renderComments() {
-            const listEl = document.getElementById('comments-list');
-            const countEl = document.getElementById('comment-count');
-            if (!listEl) return;
-
-            if (countEl) countEl.textContent = String(comments.length);
-
-            if (!comments.length) {
-                listEl.innerHTML = '<p class="text-sm text-slate-400 italic">Belum ada komentar. Jadilah yang pertama!</p>';
-                return;
-         
+                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) 
