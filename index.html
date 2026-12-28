@@ -465,7 +465,7 @@
             justify-content: center;
             padding: 1.5rem;
             background:
-                radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.22), transparent 55%),
+                radial-gradient(circle at 50% 35%, rgba(249, 115, 22, 0.25), transparent 55%),
                 #070d1a;
             transition: opacity 0.65s var(--reveal-ease), transform 0.75s var(--reveal-ease), visibility 0.65s ease;
         }
@@ -515,54 +515,74 @@
 
     <!-- Loading Screen Saat Halaman Dibuka -->
     <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="p-0 overflow-hidden bg-slate-950">
-        <!-- Video Intro Mobile Legends -->
+        <!-- Video Intro Kurama (tunggu sampai selesai) -->
         <video
             id="preloader-video"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="fixed inset-0 w-screen h-screen object-cover z-0"
             autoplay
             muted
             playsinline
             preload="auto"
-            poster="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
+            poster="https://placehold.co/1280x720/070d1a/f97316?text=Kurama+Intro+%E2%80%A2+Ryu+sensei"
         >
+            <source src="ssstik.io_1798468941148.mp4" type="video/mp4" />
+            <source src="kurama-loading.mp4" type="video/mp4" />
             <source src="loading-mlbb.mp4" type="video/mp4" />
             <source src="ssstik.io_1798467734153.mp4" type="video/mp4" />
         </video>
 
+        <!-- Audio Intro Terpisah (opsional jika file MP4 tidak punya track audio) -->
+        <audio id="preloader-audio" preload="auto">
+            <source src="kurama-loading.mp3" type="audio/mpeg" />
+            <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
+        </audio>
+
         <!-- Vignette Halus Agar Teks & Tombol Tetap Terbaca -->
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/60"></div>
+        <div class="pointer-events-none fixed inset-0 z-10 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/55"></div>
 
-        <!-- Tombol Lewati (Skip) di Pojok Kanan Atas -->
-        <button
-            type="button"
-            id="preloader-skip-btn"
-            onclick="skipPreloaderVideo()"
-            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
-        >
-            Lewati <i class="fa-solid fa-forward-step ml-1"></i>
-        </button>
+        <!-- Kontrol Audio & Lewati di Pojok Kanan Atas -->
+        <div class="fixed top-5 right-5 z-20 flex items-center gap-2">
+            <button
+                type="button"
+                id="preloader-audio-btn"
+                onclick="togglePreloaderAudio()"
+                class="px-4 py-2 rounded-full bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-xs font-bold border border-amber-200/40 backdrop-blur-md transition"
+            >
+                <i id="preloader-audio-icon" class="fa-solid fa-volume-xmark mr-1"></i>
+                <span id="preloader-audio-label">Aktifkan Suara</span>
+            </button>
+            <button
+                type="button"
+                id="preloader-skip-btn"
+                onclick="skipPreloaderVideo()"
+                class="px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
+            >
+                Lewati <i class="fa-solid fa-forward-step ml-1"></i>
+            </button>
+        </div>
 
-        <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
-        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
-            <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_45px_rgba(59,130,246,0.35)]">
+        <!-- Fallback Animasi Jika File Video Belum Ada di Folder Server/Preview -->
+        <div id="preloader-fallback" class="relative z-20 hidden w-full max-w-sm text-center space-y-5 px-5 py-6 rounded-3xl bg-slate-950/75 border border-orange-500/30 backdrop-blur-md shadow-2xl">
+            <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-orange-500 via-red-600 to-amber-400 flex items-center justify-center shadow-[0_0_45px_rgba(249,115,22,0.5)]">
                 <div class="loader-ring"></div>
                 <span class="font-gaming font-black text-3xl text-slate-950">R</span>
             </div>
 
-            <div class="space-y-1">
-                <p class="font-gaming text-sm font-bold tracking-wider text-white">RAHMAT HIDAYAT</p>
-                <p class="text-xs text-slate-300">Menyiapkan arsip &amp; statistik • <span id="preloader-percent" class="text-amber-300 font-semibold tabular-nums">0%</span></p>
+            <div class="space-y-1.5">
+                <p class="font-gaming text-sm font-bold tracking-wider text-white">KURAMA INTRO</p>
+                <p class="text-xs text-slate-300">Menunggu video <code class="text-amber-300">ssstik.io_1798468941148.mp4</code> • <span id="preloader-percent" class="text-amber-300 font-semibold tabular-nums">0%</span></p>
+                <p id="preloader-source-note" class="text-[11px] text-orange-300/90">Jika file tidak ada di folder lokal, mode fallback tetap berjalan.</p>
             </div>
         </div>
 
         <!-- Bar Progres Bawah -->
         <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2">
             <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
-                <span id="preloader-status-text">Mobile Legends Loading...</span>
+                <span id="preloader-status-text">Memutar video loading...</span>
                 <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden border border-white/15 backdrop-blur-sm">
-                <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
+                <div id="preloader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-400 transition-[width] duration-150 ease-out"></div>
             </div>
         </div>
     </div>
@@ -640,7 +660,7 @@
                             id="home-user-photo"
                             src="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
                             alt="Rahmat Hidayat — King of Spirit"
-                            onerror="this.onerror=null; this.src='1798358551077.jpg';"
+                            onerror="this.onerror=null; this.src='https://placehold.co/600x800/0f172a/f59e0b?text=Ryu+sensei';"
                             onclick="openLightbox(this.src, 'Rahmat Hidayat — King of Spirit')"
                             class="w-full h-[380px] sm:h-[430px] object-cover object-center cursor-pointer transition-transform duration-700 hover:scale-[1.03]"
                         />
@@ -758,7 +778,7 @@
                     <div class="folder-front relative z-10 -mt-3 rounded-2xl bg-gradient-to-b from-slate-800/95 via-slate-900/98 to-slate-950 border border-white/15 px-6 py-5 shadow-[0_20px_45px_rgba(0,0,0,0.55)]">
                         <div class="flex items-end justify-between gap-3">
                             <div>
-                                <div class="text-3xl font-extrabold text-white leading-none">4</div>
+                                <div class="text-3xl font-extrabold text-white leading-none">6</div>
                                 <div class="text-sm text-slate-300 font-medium mt-1.5">Galeri &amp; Profil</div>
                                 <div data-folder-hint="gallery" class="text-[11px] text-sky-300/90 mt-1">Klik buku untuk tarik kertas</div>
                             </div>
@@ -1239,6 +1259,13 @@
         let mouseSwipeStartX = 0;
         let mouseSwipeStartY = 0;
         let isMouseSwiping = false;
+        let preloaderTimerId = null;
+        let preloaderDismissed = false;
+        let preloaderAudioEnabled = false;
+        const PRELOADER_FALLBACK_DURATION_MS = 10000;
+        let preloaderStartTime = 0;
+        let preloaderVideoReady = false;
+        let preloaderSimulatedPct = 0;
 
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
@@ -1259,6 +1286,191 @@
                 toast.classList.add('hidden');
                 toast.classList.remove('flex');
             }, 2600);
+        }
+
+        /* Preloader progress & video skip controls */
+        function setPreloaderProgress(percent, statusText) {
+            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+            const bar = document.getElementById('preloader-bar');
+            const pctVideo = document.getElementById('preloader-percent-video');
+            const pctFallback = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status-text');
+            if (bar) bar.style.width = `${clamped}%`;
+            if (pctVideo) pctVideo.textContent = `${clamped}%`;
+            if (pctFallback) pctFallback.textContent = `${clamped}%`;
+            if (statusEl && statusText) statusEl.textContent = statusText;
+        }
+
+        function syncPreloaderAudioUI(enabled) {
+            preloaderAudioEnabled = enabled;
+            const icon = document.getElementById('preloader-audio-icon');
+            const label = document.getElementById('preloader-audio-label');
+            if (icon) icon.className = enabled ? 'fa-solid fa-volume-high mr-1' : 'fa-solid fa-volume-xmark mr-1';
+            if (label) label.textContent = enabled ? 'Suara Aktif' : 'Aktifkan Suara';
+        }
+
+        function togglePreloaderAudio() {
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('preloader-audio');
+            const nextState = !preloaderAudioEnabled;
+
+            if (video) {
+                video.muted = !nextState;
+                video.volume = 1;
+                if (nextState && video.paused) {
+                    video.play().catch(() => {});
+                }
+            }
+
+            if (audio) {
+                if (nextState) {
+                    audio.volume = 0.9;
+                    if (video && !isNaN(video.currentTime)) {
+                        try { audio.currentTime = video.currentTime % (audio.duration || 1); } catch (_) {}
+                    }
+                    audio.play().catch(() => {});
+                } else {
+                    audio.pause();
+                }
+            }
+            syncPreloaderAudioUI(nextState);
+        }
+
+        function dismissPreloader() {
+            if (preloaderDismissed) return;
+            preloaderDismissed = true;
+            if (preloaderTimerId) {
+                clearInterval(preloaderTimerId);
+                preloaderTimerId = null;
+            }
+            setPreloaderProgress(100, 'Masuk ke portofolio...');
+
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('preloader-audio');
+            if (video) {
+                try { video.pause(); } catch (_) {}
+            }
+            if (audio) {
+                try { audio.pause(); } catch (_) {}
+            }
+
+            const preloader = document.getElementById('page-preloader');
+            if (preloader) {
+                preloader.classList.add('is-done');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 780);
+            }
+            initCharts();
+            observeReveals();
+        }
+
+        function skipPreloaderVideo() {
+            dismissPreloader();
+        }
+
+        function initPreloader() {
+            const video = document.getElementById('preloader-video');
+            const audio = document.getElementById('preloader-audio');
+            const fallback = document.getElementById('preloader-fallback');
+            const noteEl = document.getElementById('preloader-source-note');
+            preloaderDismissed = false;
+            preloaderSimulatedPct = 0;
+            preloaderStartTime = performance.now();
+            preloaderVideoReady = false;
+
+            setPreloaderProgress(0, 'Memutar video loading...');
+
+            if (video) {
+                video.loop = false;
+                video.muted = false;
+                video.volume = 1;
+
+                video.addEventListener('loadedmetadata', () => {
+                    preloaderVideoReady = true;
+                    video.classList.remove('hidden');
+                    if (fallback) fallback.classList.add('hidden');
+                });
+
+                video.addEventListener('canplay', () => {
+                    preloaderVideoReady = true;
+                    video.classList.remove('hidden');
+                    if (fallback) fallback.classList.add('hidden');
+                });
+
+                video.addEventListener('timeupdate', () => {
+                    if (preloaderDismissed || !video.duration || !isFinite(video.duration)) return;
+                    const pct = (video.currentTime / video.duration) * 100;
+                    preloaderSimulatedPct = Math.max(preloaderSimulatedPct, pct);
+                    setPreloaderProgress(preloaderSimulatedPct, 'Menunggu video selesai...');
+                });
+
+                video.addEventListener('ended', () => {
+                    if (!preloaderDismissed) {
+                        dismissPreloader();
+                    }
+                });
+
+                video.addEventListener('error', () => {
+                    preloaderVideoReady = false;
+                    video.classList.add('hidden');
+                    if (fallback) fallback.classList.remove('hidden');
+                    if (noteEl) {
+                        noteEl.textContent = 'File MP4 tidak ditemukan di folder preview/hosting ini (pakai Lewati atau taruh file MP4 di folder yang sama).';
+                    }
+                });
+
+                const playPromise = video.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(() => {
+                        syncPreloaderAudioUI(true);
+                        if (audio) {
+                            audio.volume = 0.9;
+                            audio.play().catch(() => {});
+                        }
+                    }).catch(() => {
+                        video.muted = true;
+                        syncPreloaderAudioUI(false);
+                        video.play().catch(() => {
+                            video.classList.add('hidden');
+                            if (fallback) fallback.classList.remove('hidden');
+                        });
+                    });
+                }
+            }
+
+            // Timer selalu menggerakkan persenan secara halus; jika video belum selesai saat menyentuh 99%,
+            // persenan tetap tertahan di 99% sampai video `ended` (atau user klik Lewati).
+            preloaderTimerId = setInterval(() => {
+                if (preloaderDismissed) {
+                    clearInterval(preloaderTimerId);
+                    preloaderTimerId = null;
+                    return;
+                }
+
+                const videoActive = Boolean(
+                    video &&
+                    !video.classList.contains('hidden') &&
+                    video.readyState >= 2 &&
+                    !video.ended &&
+                    !video.paused
+                );
+
+                if (videoActive && video.duration && isFinite(video.duration) && video.currentTime > 0) {
+                    const videoPct = (video.currentTime / video.duration) * 100;
+                    preloaderSimulatedPct = Math.max(preloaderSimulatedPct, Math.min(99, videoPct));
+                    setPreloaderProgress(preloaderSimulatedPct, 'Menunggu video selesai...');
+                    return;
+                }
+
+                const elapsed = performance.now() - preloaderStartTime;
+                const targetPct = Math.min(99, (elapsed / PRELOADER_FALLBACK_DURATION_MS) * 100);
+                preloaderSimulatedPct = Math.max(preloaderSimulatedPct, targetPct);
+                setPreloaderProgress(
+                    preloaderSimulatedPct,
+                    preloaderVideoReady ? 'Menunggu video selesai...' : 'Memuat video & persenan...'
+                );
+            }, 120);
         }
 
         async function copyGameId() {
@@ -1479,10 +1691,9 @@
 
             if (currentEl) {
                 currentEl.classList.add(direction === 'forward' ? 'is-leaving-left' : 'is-leaving-right');
-                const leaveMs = 40;
                 slideLeaveTimeoutId = setTimeout(() => {
                     currentEl.classList.remove('is-leaving-left', 'is-leaving-right');
-                }, leaveMs);
+                }, 40);
             }
 
             nextEl.classList.add('is-current', direction === 'forward' ? 'is-entering-right' : 'is-entering-left');
@@ -1497,6 +1708,10 @@
             updateActiveNav(sectionId);
             updateSlideDock();
             revealSectionItems(nextEl);
+
+            if (sectionId === 'portfolio') {
+                initCharts();
+            }
         }
 
         function revealSectionItems(sectionEl) {
@@ -1562,7 +1777,10 @@
             });
 
             observeReveals();
-            if (tab === 'stats') triggerStatsDiveIn();
+            if (tab === 'stats') {
+                initCharts();
+                triggerStatsDiveIn();
+            }
             if (tab === 'gallery') triggerGalleryBurst();
         }
 
@@ -1642,227 +1860,4 @@
 
                 if (progress < 1) {
                     percentAnimFrameId = requestAnimationFrame(tick);
-                } else {
-                    if (percentEl) percentEl.textContent = '58.4%';
-                    if (winEl) winEl.textContent = '4,440';
-                    if (loseEl) loseEl.textContent = '3,162';
-                }
-            };
-
-            percentAnimFrameId = requestAnimationFrame(tick);
-        }
-
-        function triggerStatsDiveIn() {
-            const tabStats = document.getElementById('tab-stats');
-            if (!tabStats) return;
-
-            if (statsDiveTimeoutId) clearTimeout(statsDiveTimeoutId);
-            if (statsChartStartTimeoutId) clearTimeout(statsChartStartTimeoutId);
-
-            tabStats.classList.remove('stats-dive-active', 'is-entering-diagram');
-            void tabStats.offsetWidth;
-            tabStats.classList.add('stats-dive-active');
-
-            const textDelay = isUltraSlow ? 760 : 520;
-            const chartDelay = isUltraSlow ? 1050 : 720;
-
-            statsDiveTimeoutId = setTimeout(() => {
-                tabStats.classList.add('is-entering-diagram');
-                const diagramCard = document.getElementById('stats-doughnut-card');
-                if (diagramCard) {
-                    diagramCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, textDelay);
-
-            statsChartStartTimeoutId = setTimeout(() => {
-                replayChartsAnimation();
-            }, chartDelay);
-        }
-
-        function initCharts() {
-            if (typeof Chart === 'undefined') return;
-            const doughnutCanvas = document.getElementById('winRateDoughnut');
-            if (doughnutCanvas && !winRateDoughnutChart) {
-                winRateDoughnutChart = new Chart(doughnutCanvas.getContext('2d'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Menang', 'Kalah'],
-                        datasets: [{
-                            data: [4440, 3162],
-                            backgroundColor: ['rgba(16, 185, 129, 0.92)', 'rgba(244, 63, 94, 0.78)'],
-                            borderColor: '#ffffff',
-                            borderWidth: 4,
-                        }],
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '74%',
-                        animation: { duration: 1800, easing: 'easeInOutCubic' },
-                        plugins: { legend: { display: false } },
-                    },
-                });
-            }
-
-            const barCanvas = document.getElementById('winRateBar');
-            if (barCanvas && !winRateBarChart) {
-                winRateBarChart = new Chart(barCanvas.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: ['Ranked', 'Classic', 'Mage', 'Fighter', 'Jungler', 'Roam'],
-                        datasets: [{
-                            label: 'Win Rate (%)',
-                            data: [0, 0, 0, 0, 0, 0],
-                            backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#0ea5e9'],
-                            borderRadius: 10,
-                            borderSkipped: false,
-                            barPercentage: 0.65,
-                        }],
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        animation: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } },
-                            x: { grid: { display: false } },
-                        },
-                    },
-                });
-            }
-            animateBarChartSlow();
-        }
-
-        function animateBarChartSlow() {
-            if (!winRateBarChart) return;
-            if (barWaveAnimFrameId) cancelAnimationFrame(barWaveAnimFrameId);
-
-            const startTime = performance.now();
-            const duration = isUltraSlow ? 2800 : 1900;
-            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-            const step = (now) => {
-                const elapsed = now - startTime;
-                let active = false;
-                winRateBarChart.data.datasets[0].data = winRateBarTargets.map((target, idx) => {
-                    const delay = idx * 120;
-                    const p = Math.max(0, Math.min(1, (elapsed - delay) / duration));
-                    if (p < 1) active = true;
-                    return Number((target * easeOutCubic(p)).toFixed(2));
-                });
-                winRateBarChart.update('none');
-                if (active) barWaveAnimFrameId = requestAnimationFrame(step);
-            };
-            barWaveAnimFrameId = requestAnimationFrame(step);
-        }
-
-        function replayChartsAnimation() {
-            const duration = isUltraSlow ? 2600 : 1850;
-            animateStatsNumbers(duration);
-            if (winRateDoughnutChart) {
-                winRateDoughnutChart.options.animation = {
-                    duration,
-                    easing: 'easeInOutCubic',
-                    animateRotate: true,
-                    animateScale: true,
-                };
-                winRateDoughnutChart.reset();
-                winRateDoughnutChart.update();
-            }
-            animateBarChartSlow();
-        }
-
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            e.target.reset();
-            showToast('Pesan mabar berhasil dikirim!');
-        }
-
-        function loadComments() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) || 'null');
-                if (Array.isArray(saved) && saved.length) comments = saved;
-            } catch (_) {}
-            renderComments();
-        }
-
-        function renderComments() {
-            const countEl = document.getElementById('comment-count');
-            const listEl = document.getElementById('comments-list');
-            if (countEl) countEl.textContent = comments.length;
-            if (!listEl) return;
-            listEl.innerHTML = comments.map((c) => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex gap-3">
-                    <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">${String(c.name || '?').charAt(0).toUpperCase()}</div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-sm text-slate-900 truncate">${c.name}</span>
-                            <span class="text-[11px] text-slate-400 shrink-0">${c.time}</span>
-                        </div>
-                        <p class="text-sm text-slate-600 mt-1 break-words">${c.text}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function handleCommentSubmit(e) {
-            e.preventDefault();
-            const nameEl = document.getElementById('comment-name');
-            const textEl = document.getElementById('comment-text');
-            const name = nameEl ? nameEl.value.trim() : '';
-            const text = textEl ? textEl.value.trim() : '';
-            if (!name || !text) return;
-            comments.unshift({ name, text, time: 'Baru saja' });
-            try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch (_) {}
-            renderComments();
-            e.target.reset();
-            showToast('Komentar ditambahkan!');
-        }
-
-        function resetComments() {
-            comments = [...defaultComments];
-            try { localStorage.removeItem(COMMENTS_KEY); } catch (_) {}
-            renderComments();
-            showToast('Komentar dikembalikan ke default');
-        }
-
-        let revealObserver;
-        function observeReveals() {
-            if (!revealObserver) {
-                revealObserver = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            revealObserver.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.08, rootMargin: '0px 0px -15px 0px' });
-            }
-            const currentSection = document.getElementById(deckOrder[currentDeckIndex]);
-            if (currentSection) {
-                currentSection.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => {
-                    el.classList.add('is-visible');
-                });
-            }
-            document.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => revealObserver.observe(el));
-        }
-
-        function isAnyModalOpen() {
-            const mabar = document.getElementById('mabar-modal');
-            const lightbox = document.getElementById('lightbox-modal');
-            const portal = document.getElementById('paper-portal-overlay');
-            return Boolean(
-                (mabar && mabar.classList.contains('flex')) ||
-                (lightbox && lightbox.classList.contains('flex')) ||
-                (portal && portal.classList.contains('is-active'))
-            );
-        }
-
-        function isSwipeIgnoredTarget(target) {
-            if (!target || typeof target.closest !== 'function') return false;
-            return Boolean(target.closest('button, a, input, textarea, select, canvas, header, #slide-dock, #music-toggle-btn'));
-        }
-
-        document.addEventListener('touchstart', (e) => {
-            if (isAnyModalOpen() || e.
+                } else
