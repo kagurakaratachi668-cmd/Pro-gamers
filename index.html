@@ -45,11 +45,13 @@
             --reveal-duration: 1.35s;
             --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --reveal-distance: 44px;
+            --slide-duration: 1.05s;
         }
 
         body.motion-ultra-slow {
             --reveal-duration: 2.25s;
             --reveal-distance: 64px;
+            --slide-duration: 1.65s;
         }
 
         body {
@@ -128,19 +130,6 @@
 
         .deck-section.is-entering-left {
             animation: deckSlideInFromLeft var(--slide-duration, 1.05s) var(--reveal-ease) both;
-        }
-
-        body.motion-ultra-slow {
-            --reveal-duration: 2.25s;
-            --reveal-distance: 64px;
-            --slide-duration: 1.65s;
-        }
-
-        :root {
-            --reveal-duration: 1.35s;
-            --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --reveal-distance: 44px;
-            --slide-duration: 1.05s;
         }
 
         .gold-glow {
@@ -269,7 +258,6 @@
         .folder-front {
             transition: transform 0.65s var(--reveal-ease), box-shadow 0.65s var(--reveal-ease), border-color 0.5s ease;
         }
-        /* Satu lembar kertas 3D bolak-balik (depan & belakang) */
         .folder-paper-sheet {
             position: relative;
             width: 11.5rem;
@@ -467,106 +455,17 @@
             transition: opacity 0.6s ease, transform 0.7s var(--reveal-ease), filter 0.6s ease;
         }
 
-        /* Maskot Kelinci Keren di Kiri Bawah + Animasi Meninju ke Titik Klik */
-        @keyframes bunnyIdleBob {
-            0%, 100% { transform: translateY(0px) rotate(-1deg); }
-            50% { transform: translateY(-4px) rotate(1.2deg); }
-        }
-        @keyframes bunnyEarSway {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(-7deg); }
-        }
-        @keyframes bunnyPunchRecoil {
-            0% { transform: scale(1) rotate(0deg); }
-            25% { transform: scale(1.08) rotate(var(--punch-tilt, -8deg)); }
-            65% { transform: scale(0.96) rotate(2deg); }
-            100% { transform: scale(1) rotate(0deg); }
-        }
-        @keyframes punchImpactPop {
-            0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
-            60% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.25); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
-        }
-
-        #bunny-punch-widget {
-            position: fixed;
-            left: 1rem;
-            bottom: 4.5rem;
-            z-index: 45;
-            width: 78px;
-            height: 86px;
-            pointer-events: none;
-            user-select: none;
-            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
-        }
-        #bunny-avatar-shell {
-            width: 100%;
-            height: 100%;
-            border-radius: 1.25rem;
-            padding: 4px;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(15, 23, 42, 0.88));
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            animation: bunnyIdleBob 3.1s ease-in-out infinite;
-            transform-origin: 50% 90%;
-        }
-        #bunny-punch-widget.is-punching #bunny-avatar-shell {
-            animation: bunnyPunchRecoil 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        #bunny-ear-overlay {
-            transform-origin: 36% 42%;
-            animation: bunnyEarSway 2.6s ease-in-out infinite;
-        }
-        #bunny-fist-projectile {
-            position: fixed;
-            left: 0;
-            top: 0;
-            z-index: 75;
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(circle at 35% 30%, #fef08a, #f97316 60%, #dc2626 100%);
-            color: #ffffff;
-            box-shadow: 0 0 22px rgba(249, 115, 22, 0.75);
-            pointer-events: none;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.4);
-            transition: none;
-        }
-        .punch-impact-ring {
-            position: fixed;
-            z-index: 74;
-            width: 44px;
-            height: 44px;
-            border-radius: 999px;
-            border: 3px solid #fb923c;
-            box-shadow: 0 0 18px rgba(251, 146, 60, 0.8), inset 0 0 10px rgba(254, 240, 138, 0.75);
-            pointer-events: none;
-            animation: punchImpactPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .slow-reveal,
             .hero-slow-in,
             .folder-card,
-        .gallery-scatter-stage.is-diving-others .gallery-burst-card:not(.is-diving-in) {
-            opacity: 0.16;
-            transform: scale(0.92) rotate(var(--rest-rot, 0deg));
-            filter: blur(4px);
-            transition: opacity 0.6s ease, transform 0.7s var(--reveal-ease), filter 0.6s ease;
-        }
-        #bunny-punch-widget,
-        #bunny-avatar-shell,
-        #bunny-ear-overlay,
-        #bunny-fist-projectile,
-        .punch-impact-ring {
-            animation: none !important;
-            transition: none !important;
-        }
+            .gallery-scatter-stage.is-diving-others .gallery-burst-card:not(.is-diving-in) {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+                transition: none !important;
+                animation: none !important;
+            }
         }
     </style>
 </head>
@@ -603,15 +502,12 @@
     <div id="slide-deck">
     <!-- ==================== 1. HOME / HERO SECTION ==================== -->
     <section id="home" data-slide-index="0" class="deck-section is-current topo-dark relative min-h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 pt-24 pb-28">
-        <!-- Lapisan paralaks halus untuk latar topografi -->
         <div id="hero-parallax" class="absolute inset-0 pointer-events-none transition-transform duration-700 ease-out will-change-transform">
             <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-blue-600/15 blur-[130px]"></div>
             <div class="absolute bottom-0 right-10 w-[420px] h-[260px] rounded-full bg-amber-500/10 blur-[120px]"></div>
         </div>
 
-        <!-- Tata letak 3 kolom ala foto ke-2 -->
         <div class="relative z-10 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center hero-slow-in">
-            <!-- Kiri: Sapaan, Nama & Aksi -->
             <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-2 lg:order-1">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-amber-300 text-xs font-semibold">
                     <i class="fa-solid fa-shield-halved"></i>
@@ -640,7 +536,6 @@
                 </div>
             </div>
 
-            <!-- Tengah: Foto Utama (Gambar ke-3) dengan fade menyatu ke latar gelap -->
             <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
                 <div class="relative w-64 sm:w-72 md:w-80">
                     <div class="absolute inset-x-6 bottom-0 h-28 bg-blue-500/25 blur-3xl rounded-full pointer-events-none"></div>
@@ -659,7 +554,6 @@
                 </div>
             </div>
 
-            <!-- Kanan: Deskripsi Singkat & Tombol Aksi -->
             <div class="lg:col-span-4 space-y-5 text-center lg:text-left order-3">
                 <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
                     Pemain Mobile Legends asal <strong class="text-white">Lampung</strong>, aku berfokus pada rotasi rapi dan koordinasi tim yang tidak hanya fungsional, tetapi juga menghadirkan mabar yang seru dan berdampak.
@@ -696,7 +590,6 @@
                 </p>
             </div>
 
-            <!-- 3 Folder / Book Interaktif (Model Berkas Ala Foto Ke-2 + Kertas 3D Depan-Belakang) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-7 pt-2">
                 <div data-folder="stats" role="button" tabindex="0" onclick="handleFolderClick('stats', event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleFolderClick('stats', event);}" class="folder-card group text-left relative slow-reveal cursor-pointer select-none" style="--reveal-delay: 100ms;">
                     <div class="folder-back-flap"></div>
@@ -1210,27 +1103,6 @@
         <source src="Ssstik.io_1798382684381.mp3" type="audio/mpeg" />
     </audio>
 
-    <!-- Animasi Kelinci Keren di Kiri Bawah (Meninju ke Titik Klik) -->
-    <div id="bunny-punch-widget" aria-hidden="true">
-        <div id="bunny-avatar-shell" class="relative overflow-hidden">
-            <img
-                src="89168.jpg"
-                alt="Cool Bunny Mascot"
-                onerror="this.onerror=null; this.src='https://placehold.co/160x180/1e293b/f97316?text=Bunny';"
-                class="w-full h-full object-cover object-top rounded-2xl"
-            />
-            <svg id="bunny-ear-overlay" viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 w-full h-full opacity-45">
-                <ellipse cx="34" cy="30" rx="8" ry="18" transform="rotate(-24 34 30)" fill="rgba(255,255,255,0.22)" />
-            </svg>
-            <span id="bunny-glove-badge" class="absolute -right-0.5 -bottom-0.5 w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-red-500 text-slate-950 text-[11px] font-black flex items-center justify-center shadow-md border border-white/60 transition-transform duration-150">
-                <i class="fa-solid fa-hand-fist"></i>
-            </span>
-        </div>
-    </div>
-    <div id="bunny-fist-projectile" aria-hidden="true">
-        <i class="fa-solid fa-hand-fist text-sm"></i>
-    </div>
-
     <button type="button" id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-950/85 border border-blue-500/40 text-white shadow-xl hover:bg-blue-600/90 transition">
         <i id="music-icon" class="fa-solid fa-music text-blue-400"></i>
         <span id="music-label" class="text-xs font-semibold tracking-wide">Putar Musik</span>
@@ -1502,7 +1374,6 @@
             if (slideLeaveTimeoutId) clearTimeout(slideLeaveTimeoutId);
             if (slideEnterTimeoutId) clearTimeout(slideEnterTimeoutId);
 
-            // Sembunyikan semua slide lain terlebih dahulu agar tidak ada tumpang tindih/bleed
             deckOrder.forEach((id) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -1872,4 +1743,127 @@
                     });
                 }, { threshold: 0.08, rootMargin: '0px 0px -15px 0px' });
             }
-            const currentSection = document.getElementById
+            const currentSection = document.getElementById(deckOrder[currentDeckIndex]);
+            if (currentSection) {
+                currentSection.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => {
+                    el.classList.add('is-visible');
+                });
+            }
+            document.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => revealObserver.observe(el));
+        }
+
+        function isAnyModalOpen() {
+            const mabar = document.getElementById('mabar-modal');
+            const lightbox = document.getElementById('lightbox-modal');
+            const portal = document.getElementById('paper-portal-overlay');
+            return Boolean(
+                (mabar && mabar.classList.contains('flex')) ||
+                (lightbox && lightbox.classList.contains('flex')) ||
+                (portal && portal.classList.contains('is-active'))
+            );
+        }
+
+        function isSwipeIgnoredTarget(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            return Boolean(target.closest('button, a, input, textarea, select, canvas, header, #slide-dock, #music-toggle-btn'));
+        }
+
+        document.addEventListener('touchstart', (e) => {
+            if (isAnyModalOpen() || e.touches.length !== 1) {
+                isTouchSwiping = false;
+                return;
+            }
+            touchSwipeStartX = e.touches[0].clientX;
+            touchSwipeStartY = e.touches[0].clientY;
+            isTouchSwiping = true;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!isTouchSwiping || !e.changedTouches.length) return;
+            isTouchSwiping = false;
+            const dx = e.changedTouches[0].clientX - touchSwipeStartX;
+            const dy = e.changedTouches[0].clientY - touchSwipeStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                if (dx < 0) nextDeckSlide();
+                else prevDeckSlide();
+            }
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || isAnyModalOpen() || isSwipeIgnoredTarget(e.target)) {
+                isMouseSwiping = false;
+                return;
+            }
+            mouseSwipeStartX = e.clientX;
+            mouseSwipeStartY = e.clientY;
+            isMouseSwiping = true;
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isMouseSwiping) return;
+            isMouseSwiping = false;
+            const dx = e.clientX - mouseSwipeStartX;
+            const dy = e.clientY - mouseSwipeStartY;
+            if (Math.abs(dx) > 95 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx < 0) nextDeckSlide();
+                else prevDeckSlide();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMabarModal();
+                closeLightbox();
+                return;
+            }
+            if (isAnyModalOpen()) return;
+            if (e.key === 'ArrowRight') nextDeckSlide();
+            if (e.key === 'ArrowLeft') prevDeckSlide();
+        });
+
+        ['mabar-modal', 'lightbox-modal'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) {
+                        if (id === 'mabar-modal') closeMabarModal();
+                        else closeLightbox();
+                    }
+                });
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const parallax = document.getElementById('hero-parallax');
+            if (!parallax || currentDeckIndex !== 0) return;
+            const x = (e.clientX / window.innerWidth - 0.5) * -16;
+            const y = (e.clientY / window.innerHeight - 0.5) * -10;
+            parallax.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.04)`;
+        }, { passive: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (localStorage.getItem(SPEED_KEY) === 'ultra') {
+                    isUltraSlow = true;
+                    document.body.classList.add('motion-ultra-slow');
+                    const btn = document.getElementById('speed-toggle');
+                    if (btn) btn.textContent = 'Sangat Lambat';
+                }
+            } catch (_) {}
+
+            loadComments();
+            switchPortfolioTab('stats');
+            initCharts();
+            currentDeckIndex = 0;
+            deckOrder.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('aria-hidden', idx === 0 ? 'false' : 'true');
+            });
+            updateActiveNav('home');
+            updateSlideDock();
+            observeReveals();
+        });
+    </script>
+</body>
+</html>
+```
