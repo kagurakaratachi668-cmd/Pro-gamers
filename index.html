@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -471,11 +470,6 @@
             visibility: hidden;
             pointer-events: none;
         }
-        #preloader-skip-btn {
-            z-index: 120;
-            pointer-events: auto;
-            touch-action: manipulation;
-        }
         @keyframes loaderPulseRing {
             0% {
                 transform: scale(0.92);
@@ -519,7 +513,7 @@
         <!-- Video Intro Mobile Legends -->
         <video
             id="preloader-video"
-            class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            class="absolute inset-0 w-full h-full object-cover"
             autoplay
             muted
             playsinline
@@ -538,14 +532,13 @@
             type="button"
             id="preloader-skip-btn"
             onclick="skipPreloaderVideo()"
-            onpointerup="skipPreloaderVideo()"
-            class="fixed top-5 right-5 z-[120] px-4 py-2 rounded-full bg-slate-950/85 hover:bg-slate-900 text-white text-xs font-semibold border border-white/25 backdrop-blur-md transition cursor-pointer"
+            class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition"
         >
             Lewati <i class="fa-solid fa-forward-step ml-1"></i>
         </button>
 
         <!-- Fallback Animasi Jika Video Belum Ada di Repository -->
-        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4 pointer-events-none">
+        <div id="preloader-fallback" class="relative z-10 hidden w-full max-w-xs text-center space-y-5 px-4">
             <div class="relative mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_45px_rgba(59,130,246,0.35)]">
                 <div class="loader-ring"></div>
                 <span class="font-gaming font-black text-3xl text-slate-950">R</span>
@@ -558,7 +551,7 @@
         </div>
 
         <!-- Bar Progres Bawah -->
-        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2 pointer-events-none">
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-md space-y-2">
             <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-1">
                 <span id="preloader-status-text">Mobile Legends Loading...</span>
                 <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
@@ -1228,6 +1221,8 @@
         let statsDiveTimeoutId = null;
         let statsChartStartTimeoutId = null;
         let percentAnimFrameId = null;
+        let winCountAnimFrameId = null;
+        let loseCountAnimFrameId = null;
 
         const deckOrder = ['home', 'about', 'portfolio', 'contact'];
         let currentDeckIndex = 0;
@@ -1236,12 +1231,16 @@
         let touchSwipeStartX = 0;
         let touchSwipeStartY = 0;
         let isTouchSwiping = false;
+        let mouseSwipeStartX = 0;
+        let mouseSwipeStartY = 0;
+        let isMouseSwiping = false;
         let preloaderIntervalId = null;
         let preloaderFallbackTimeoutId = null;
         let preloaderDismissed = false;
+        let revealObserver = null;
 
         /**
-         * Menampilkan notifikasi toast sementara di pojok kanan bawah.
+         * Displays a transient toast notification at the bottom-right corner.
          */
         function showToast(message, variant = 'success') {
             const toast = document.getElementById('toast');
@@ -1265,7 +1264,7 @@
         }
 
         /**
-         * Menyalin ID MLBB ke clipboard dengan fallback execCommand.
+         * Copies the MLBB player ID to clipboard with an execCommand fallback.
          */
         async function copyGameId() {
             const idText = '720926408 (8868)';
@@ -1388,32 +1387,21 @@
             }
             if (preloader) {
                 preloader.classList.add('is-done');
-                preloader.style.pointerEvents = 'none';
                 setTimeout(() => {
                     preloader.style.display = 'none';
-                }, 450);
+                }, 750);
             }
         }
 
-        function skipPreloaderVideo(e) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
+        function skipPreloaderVideo() {
             dismissPreloader();
         }
 
         function initPreloader() {
             const video = document.getElementById('preloader-video');
             const fallback = document.getElementById('preloader-fallback');
-            const skipBtn = document.getElementById('preloader-skip-btn');
             let progress = 8;
             updatePreloaderProgress(progress, 'Mobile Legends Loading...');
-
-            if (skipBtn) {
-                skipBtn.addEventListener('click', skipPreloaderVideo);
-                skipBtn.addEventListener('touchend', skipPreloaderVideo, { passive: false });
-            }
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
@@ -1429,19 +1417,18 @@
             if (video) {
                 video.addEventListener('ended', dismissPreloader);
                 video.addEventListener('error', () => {
-                    video.classList.add('hidden');
                     if (fallback) fallback.classList.remove('hidden');
                 });
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
                     playPromise.catch(() => {
-                        video.classList.add('hidden');
                         if (fallback) fallback.classList.remove('hidden');
                     });
                 }
             }
 
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1500);
+            // Safety timeout so preview environments never stay stuck on preloader
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1600);
         }
 
         /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
@@ -1577,7 +1564,7 @@
 
             nextEl.classList.add('is-current', direction === 'forward' ? 'is-entering-right' : 'is-entering-left');
             nextEl.setAttribute('aria-hidden', 'false');
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            window.scrollTo({ top: 0, behavior: 'instant' });
 
             slideEnterTimeoutId = setTimeout(() => {
                 nextEl.classList.remove('is-entering-left', 'is-entering-right');
@@ -1590,6 +1577,10 @@
 
             if (sectionId === 'portfolio') {
                 initCharts();
+                const activeTabBtn = document.querySelector('.portfolio-tab.bg-blue-600');
+                const activeTab = activeTabBtn ? activeTabBtn.dataset.tab : 'stats';
+                if (activeTab === 'stats') triggerStatsDiveIn();
+                if (activeTab === 'gallery') triggerGalleryBurst();
             }
         }
 
@@ -1601,6 +1592,29 @@
                     el.classList.add('is-visible');
                 }, Math.min(idx * 90, 420));
             });
+        }
+
+        function observeReveals() {
+            const currentSection = document.getElementById(deckOrder[currentDeckIndex]);
+            if (!currentSection) return;
+
+            if ('IntersectionObserver' in window) {
+                if (!revealObserver) {
+                    revealObserver = new IntersectionObserver((entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                revealObserver.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.08 });
+                }
+                currentSection.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => {
+                    revealObserver.observe(el);
+                });
+            } else {
+                revealSectionItems(currentSection);
+            }
         }
 
         function nextDeckSlide() {
@@ -1721,6 +1735,8 @@
             const targetLose = 3162;
 
             if (percentAnimFrameId) cancelAnimationFrame(percentAnimFrameId);
+            if (winCountAnimFrameId) cancelAnimationFrame(winCountAnimFrameId);
+            if (loseCountAnimFrameId) cancelAnimationFrame(loseCountAnimFrameId);
 
             const percentEl = document.getElementById('winRatePercentText');
             const winEl = document.getElementById('winCountText');
@@ -1847,31 +1863,4 @@
                 if (active) barWaveAnimFrameId = requestAnimationFrame(step);
             };
             barWaveAnimFrameId = requestAnimationFrame(step);
-        }
-
-        function replayChartsAnimation() {
-            const duration = isUltraSlow ? 2600 : 1850;
-            animateStatsNumbers(duration);
-            if (winRateDoughnutChart) {
-                winRateDoughnutChart.options.animation = {
-                    duration,
-                    easing: 'easeInOutCubic',
-                    animateRotate: true,
-                    animateScale: true,
-                };
-                winRateDoughnutChart.reset();
-                winRateDoughnutChart.update();
-            }
-            animateBarChartSlow();
-        }
-
-        /* ==================== GUESTBOOK & CONTACT ==================== */
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            e.target.reset();
-            showToast('Pesan mabar berhasil dikirim!');
-        }
-
-        function loadComments() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(COMMENTS_KEY) 
+   
