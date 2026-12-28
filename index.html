@@ -1238,7 +1238,6 @@
         let preloaderIntervalId = null;
         let preloaderFallbackTimeoutId = null;
         let preloaderDismissed = false;
-        let revealObserver = null;
 
         /**
          * Displays a transient toast notification at the bottom-right corner.
@@ -1402,32 +1401,23 @@
             const video = document.getElementById('preloader-video');
             const fallback = document.getElementById('preloader-fallback');
             let progress = 8;
-            let videoStarted = false;
             updatePreloaderProgress(progress, 'Mobile Legends Loading...');
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
                 if (video && video.duration > 0 && !video.paused && !video.ended) {
-                    videoStarted = true;
                     progress = (video.currentTime / video.duration) * 100;
                     updatePreloaderProgress(progress, 'Memuat intro...');
                 } else {
-                    progress = Math.min(92, progress + 6);
-                    updatePreloaderProgress(progress, videoStarted ? 'Menyelesaikan intro...' : 'Menyiapkan arsip...');
+                    progress = Math.min(92, progress + 9);
+                    updatePreloaderProgress(progress, 'Menyiapkan arsip...');
                 }
             }, 180);
 
             if (video) {
-                video.addEventListener('playing', () => {
-                    videoStarted = true;
-                    if (fallback) fallback.classList.add('hidden');
-                    if (preloaderFallbackTimeoutId) clearTimeout(preloaderFallbackTimeoutId);
-                });
                 video.addEventListener('ended', dismissPreloader);
                 video.addEventListener('error', () => {
                     if (fallback) fallback.classList.remove('hidden');
-                    clearTimeout(preloaderFallbackTimeoutId);
-                    preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 3200);
                 });
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -1437,13 +1427,7 @@
                 }
             }
 
-            // Beri waktu lebih panjang untuk GitHub Pages; tetap ada tombol Lewati
-            preloaderFallbackTimeoutId = setTimeout(() => {
-                if (!videoStarted && fallback) fallback.classList.remove('hidden');
-                if (!videoStarted) {
-                    setTimeout(dismissPreloader, 2500);
-                }
-            }, 4500);
+            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1400);
         }
 
         /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
@@ -1592,10 +1576,6 @@
 
             if (sectionId === 'portfolio') {
                 initCharts();
-                const activeTabBtn = document.querySelector('.portfolio-tab.bg-blue-600');
-                const activeTab = activeTabBtn ? activeTabBtn.dataset.tab : 'stats';
-                if (activeTab === 'stats') triggerStatsDiveIn();
-                if (activeTab === 'gallery') triggerGalleryBurst();
             }
         }
 
@@ -1607,29 +1587,6 @@
                     el.classList.add('is-visible');
                 }, Math.min(idx * 90, 420));
             });
-        }
-
-        function observeReveals() {
-            const currentSection = document.getElementById(deckOrder[currentDeckIndex]);
-            if (!currentSection) return;
-
-            if ('IntersectionObserver' in window) {
-                if (!revealObserver) {
-                    revealObserver = new IntersectionObserver((entries) => {
-                        entries.forEach((entry) => {
-                            if (entry.isIntersecting) {
-                                entry.target.classList.add('is-visible');
-                                revealObserver.unobserve(entry.target);
-                            }
-                        });
-                    }, { threshold: 0.08 });
-                }
-                currentSection.querySelectorAll('.slow-reveal:not(.is-visible)').forEach((el) => {
-                    revealObserver.observe(el);
-                });
-            } else {
-                revealSectionItems(currentSection);
-            }
         }
 
         function nextDeckSlide() {
@@ -1662,6 +1619,11 @@
                 btn.classList.toggle('text-white', active);
                 btn.classList.toggle('shadow-md', active);
             });
+        }
+
+        function observeReveals() {
+            const activeSection = document.getElementById(deckOrder[currentDeckIndex]);
+            revealSectionItems(activeSection);
         }
 
         /* ==================== PORTFOLIO TABS & CHARTS ==================== */
@@ -1863,4 +1825,57 @@
 
             const startTime = performance.now();
             const duration = isUltraSlow ? 2800 : 1900;
-           
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                let active = false;
+                winRateBarChart.data.datasets[0].data = winRateBarTargets.map((target, idx) => {
+                    const delay = idx * 120;
+                    const p = Math.max(0, Math.min(1, (elapsed - delay) / duration));
+                    if (p < 1) active = true;
+                    return Number((target * easeOutCubic(p)).toFixed(2));
+                });
+                winRateBarChart.update('none');
+                if (active) barWaveAnimFrameId = requestAnimationFrame(step);
+            };
+            barWaveAnimFrameId = requestAnimationFrame(step);
+        }
+
+        function replayChartsAnimation() {
+            const duration = isUltraSlow ? 2600 : 1850;
+            animateStatsNumbers(duration);
+            if (winRateDoughnutChart) {
+                winRateDoughnutChart.options.animation = {
+                    duration,
+                    easing: 'easeInOutCubic',
+                    animateRotate: true,
+                    animateScale: true,
+                };
+                winRateDoughnutChart.reset();
+                winRateDoughnutChart.update();
+            }
+            animateBarChartSlow();
+        }
+
+        /* ==================== GUESTBOOK & CONTACT ==================== */
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Pesan mabar berhasil dikirim!');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+
+        function saveComments() {
+            try {
+                localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+            } catch (_) {}
+        }
+
+        function renderComments() {
+       
