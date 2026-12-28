@@ -1402,23 +1402,32 @@
             const video = document.getElementById('preloader-video');
             const fallback = document.getElementById('preloader-fallback');
             let progress = 8;
+            let videoStarted = false;
             updatePreloaderProgress(progress, 'Mobile Legends Loading...');
 
             preloaderIntervalId = setInterval(() => {
                 if (preloaderDismissed) return;
                 if (video && video.duration > 0 && !video.paused && !video.ended) {
+                    videoStarted = true;
                     progress = (video.currentTime / video.duration) * 100;
                     updatePreloaderProgress(progress, 'Memuat intro...');
                 } else {
-                    progress = Math.min(92, progress + 9);
-                    updatePreloaderProgress(progress, 'Menyiapkan arsip...');
+                    progress = Math.min(92, progress + 6);
+                    updatePreloaderProgress(progress, videoStarted ? 'Menyelesaikan intro...' : 'Menyiapkan arsip...');
                 }
             }, 180);
 
             if (video) {
+                video.addEventListener('playing', () => {
+                    videoStarted = true;
+                    if (fallback) fallback.classList.add('hidden');
+                    if (preloaderFallbackTimeoutId) clearTimeout(preloaderFallbackTimeoutId);
+                });
                 video.addEventListener('ended', dismissPreloader);
                 video.addEventListener('error', () => {
                     if (fallback) fallback.classList.remove('hidden');
+                    clearTimeout(preloaderFallbackTimeoutId);
+                    preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 3200);
                 });
                 const playPromise = video.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -1428,8 +1437,13 @@
                 }
             }
 
-            // Safety timeout so preview environments never stay stuck on preloader
-            preloaderFallbackTimeoutId = setTimeout(dismissPreloader, 1600);
+            // Beri waktu lebih panjang untuk GitHub Pages; tetap ada tombol Lewati
+            preloaderFallbackTimeoutId = setTimeout(() => {
+                if (!videoStarted && fallback) fallback.classList.remove('hidden');
+                if (!videoStarted) {
+                    setTimeout(dismissPreloader, 2500);
+                }
+            }, 4500);
         }
 
         /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
@@ -1849,19 +1863,4 @@
 
             const startTime = performance.now();
             const duration = isUltraSlow ? 2800 : 1900;
-            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-            const step = (now) => {
-                const elapsed = now - startTime;
-                let active = false;
-                winRateBarChart.data.datasets[0].data = winRateBarTargets.map((target, idx) => {
-                    const delay = idx * 120;
-                    const p = Math.max(0, Math.min(1, (elapsed - delay) / duration));
-                    if (p < 1) active = true;
-                    return Number((target * easeOutCubic(p)).toFixed(2));
-                });
-                winRateBarChart.update('none');
-                if (active) barWaveAnimFrameId = requestAnimationFrame(step);
-            };
-            barWaveAnimFrameId = requestAnimationFrame(step);
-   
+           
