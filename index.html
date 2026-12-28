@@ -451,7 +451,23 @@
             transition: opacity 0.6s ease, transform 0.7s var(--reveal-ease), filter 0.6s ease;
         }
 
-        /* Initial page preloader */
+        /* Pure CSS Preloader (5s fill + auto-hide, zero video/JS dependency) */
+        @keyframes preloaderFill5s {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes preloaderAutoHide {
+            0%, 92% {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+        }
         #page-preloader {
             position: fixed;
             inset: 0;
@@ -461,16 +477,19 @@
             justify-content: center;
             padding: 1.5rem;
             background:
-                radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.22), transparent 55%),
+                radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.24), transparent 55%),
                 #070d1a;
-            transition: opacity 0.65s var(--reveal-ease), transform 0.75s var(--reveal-ease), visibility 0.65s ease;
+            animation: preloaderAutoHide 5.4s ease-in-out forwards;
         }
         #page-preloader.is-done {
+            display: none !important;
             opacity: 0 !important;
-            transform: scale(1.04);
             visibility: hidden !important;
             pointer-events: none !important;
-            display: none !important;
+        }
+        #preloader-bar {
+            width: 0%;
+            animation: preloaderFill5s 5s linear forwards;
         }
         @keyframes loaderPulseRing {
             0% {
@@ -494,14 +513,6 @@
             animation: loaderPulseRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
-        @keyframes fallbackBarFill {
-            0% { width: 0%; }
-            100% { width: 100%; }
-        }
-        .preloader-bar-css-fallback {
-            animation: fallbackBarFill 5s linear forwards;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .slow-reveal,
             .hero-slow-in,
@@ -518,29 +529,11 @@
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-    <!-- Loading Screen Saat Halaman Dibuka (Durasi 5 Detik, Di Tengah) -->
+    <!-- Loading Screen Saat Halaman Dibuka (Durasi 5 Detik, Di Tengah, CSS Murni) -->
     <div id="page-preloader" role="status" aria-live="polite" aria-label="Memuat portofolio" class="p-4 overflow-hidden bg-slate-950">
-        <!-- Video Intro Mobile Legends -->
-        <video
-            id="preloader-video"
-            class="absolute inset-0 w-full h-full object-cover"
-            autoplay
-            muted
-            playsinline
-            preload="auto"
-            poster="700a9ea1-d8ff-4762-b0a3-3ca27ada2cde-1_all_1698.jpg"
-        >
-            <source src="./ssstik.io_1798468941148.mp4" type="video/mp4" />
-            <source src="ssstik.io_1798468941148.mp4" type="video/mp4" />
-            <source src="loading-mlbb.mp4" type="video/mp4" />
-            <source src="ssstik.io_1798467734153.mp4" type="video/mp4" />
-        </video>
+        <div class="pointer-events-none absolute inset-0 bg-slate-950/60"></div>
 
-        <!-- Vignette Halus Agar Teks Tetap Terbaca -->
-        <div class="pointer-events-none absolute inset-0 bg-slate-950/60 backdrop-blur-[2px]"></div>
-
-        <!-- Kotak Loading Di Tengah -->
-        <div id="preloader-progress-wrap" class="relative z-[100] w-full max-w-sm rounded-3xl bg-slate-950/85 border border-white/15 px-6 py-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] backdrop-blur-md space-y-4">
+        <div id="preloader-progress-wrap" class="relative z-[100] w-full max-w-sm rounded-3xl bg-slate-950/90 border border-white/15 px-6 py-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] space-y-4">
             <div class="flex flex-col items-center text-center gap-3">
                 <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-[0_0_35px_rgba(59,130,246,0.4)]">
                     <div class="loader-ring"></div>
@@ -555,90 +548,67 @@
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-semibold text-slate-200 px-0.5">
                     <span>Memuat arsip</span>
-                    <span id="preloader-percent-video" class="text-amber-300 tabular-nums">0%</span>
+                    <span id="preloader-pct-label" class="preloader-pct-label text-amber-300 tabular-nums">0%</span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden border border-white/15">
-                    <div id="preloader-bar" class="preloader-bar-css-fallback h-full w-0 rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400"></div>
+                    <div id="preloader-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400"></div>
                 </div>
             </div>
 
             <button
                 type="button"
-                id="preloader-force-enter"
-                onclick="window.__dismissPreloader && window.__dismissPreloader()"
-                class="hidden w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 border border-white/15 transition"
+                onclick="var p=document.getElementById('page-preloader');if(p){p.classList.add('is-done');p.style.display='none';}"
+                class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-300 border border-white/15 transition"
             >
                 Masuk ke Portofolio
             </button>
         </div>
     </div>
 
-    <!-- Inline Preloader Runner (Anti-Freeze di GitHub Pages / WebView) -->
     <script>
         (function () {
-            const DURATION = 5000;
-            const start = Date.now();
-            let done = false;
+            var label = document.getElementById('preloader-pct-label');
+            var bar = document.getElementById('preloader-bar');
+            var preloader = document.getElementById('page-preloader');
+            var durationMs = 5000;
+            var start = Date.now();
+            var rafId = null;
 
-            function setUI(pct, text) {
-                const p = Math.max(0, Math.min(100, Math.round(pct)));
-                const bar = document.getElementById('preloader-bar');
-                const label = document.getElementById('preloader-percent-video');
-                const status = document.getElementById('preloader-status-text');
-                if (bar) {
-                    bar.classList.remove('preloader-bar-css-fallback');
-                    bar.style.width = p + '%';
-                }
-                if (label) label.textContent = p + '%';
-                if (status && text) status.textContent = text;
+            function finishPreloader() {
+                if (label) label.textContent = '100%';
+                if (bar) bar.style.width = '100%';
+                setTimeout(function () {
+                    if (preloader) {
+                        preloader.classList.add('is-done');
+                        preloader.style.display = 'none';
+                    }
+                }, 250);
             }
 
-            function finish() {
-                if (done) return;
-                done = true;
-                clearInterval(timer);
-                setUI(100, 'Siap!');
-                const vid = document.getElementById('preloader-video');
-                if (vid) {
-                    try { vid.pause(); vid.muted = true; } catch (_) {}
-                }
-                const wrap = document.getElementById('preloader-progress-wrap');
-                if (wrap) wrap.style.display = 'none';
-                const pre = document.getElementById('page-preloader');
-                if (pre) {
-                    pre.classList.add('is-done');
-                    pre.style.display = 'none';
-                    pre.style.pointerEvents = 'none';
+            function update() {
+                var elapsed = Date.now() - start;
+                var pct = Math.min(100, Math.floor((elapsed / durationMs) * 100));
+                if (label) label.textContent = pct + '%';
+                if (bar) bar.style.width = (Math.min(100, (elapsed / durationMs) * 100)).toFixed(1) + '%';
+                if (elapsed < durationMs) {
+                    rafId = requestAnimationFrame(update);
+                } else {
+                    finishPreloader();
                 }
             }
 
-            window.__dismissPreloader = finish;
-
-            const vid = document.getElementById('preloader-video');
-            if (vid) {
-                try {
-                    const pr = vid.play();
-                    if (pr && pr.catch) pr.catch(function () {});
-                } catch (_) {}
+            if (typeof requestAnimationFrame === 'function') {
+                rafId = requestAnimationFrame(update);
             }
-
-            const timer = setInterval(function () {
-                if (done) return;
-                const elapsed = Date.now() - start;
-                const pct = (elapsed / DURATION) * 100;
-                const txt = pct < 45 ? 'Mobile Legends Loading...' : pct < 85 ? 'Menyiapkan arsip & statistik...' : 'Hampir selesai...';
-                setUI(pct, txt);
-
-                if (elapsed >= DURATION + 1000) {
-                    const btn = document.getElementById('preloader-force-enter');
-                    if (btn) btn.classList.remove('hidden');
+            var fallbackTimer = setInterval(function () {
+                var elapsed = Date.now() - start;
+                var pct = Math.min(100, Math.floor((elapsed / durationMs) * 100));
+                if (label) label.textContent = pct + '%';
+                if (elapsed >= durationMs) {
+                    clearInterval(fallbackTimer);
+                    finishPreloader();
                 }
-                if (elapsed >= DURATION) {
-                    finish();
-                }
-            }, 80);
-
-            setTimeout(finish, DURATION + 1500);
+            }, 150);
         })();
     </script>
 
@@ -1430,7 +1400,6 @@
             animateBarChartSlow();
         }
 
-        /* ==================== FOLDER & 3D PAPER INTERACTIONS ==================== */
         function syncFolderExtractionUI() {
             document.querySelectorAll('[data-folder]').forEach((card) => {
                 const key = card.getAttribute('data-folder');
@@ -1523,7 +1492,6 @@
             navigateTo('about');
         }
 
-        /* ==================== SLIDE DECK NAVIGATION ==================== */
         function navigateTo(sectionId, tab = null) {
             if (tab) switchPortfolioTab(tab);
             const targetIndex = deckOrder.indexOf(sectionId);
@@ -1621,7 +1589,6 @@
             });
         }
 
-        /* ==================== PORTFOLIO TABS & CHARTS ==================== */
         function observeReveals() {
             const activeSection = document.querySelector('.deck-section.is-current') || document;
             revealSectionItems(activeSection);
@@ -1858,7 +1825,6 @@
             animateBarChartSlow();
         }
 
-        /* ==================== GUESTBOOK & CONTACT ==================== */
         function handleContactSubmit(e) {
             e.preventDefault();
             e.target.reset();
@@ -1885,4 +1851,41 @@
             if (count) count.textContent = String(comments.length);
             if (!list) return;
 
-            list
+            list.innerHTML = comments.map((item) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-900 text-sm">${escapeHtml(item.name)}</span>
+                        <span class="text-[11px] text-slate-400">${escapeHtml(item.time || 'Baru saja')}</span>
+                    </div>
+                    <p class="text-sm text-slate-600">${escapeHtml(item.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function handleCommentSubmit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('comment-name');
+            const textInput = document.getElementById('comment-text');
+            if (!nameInput || !textInput) return;
+
+            const name = nameInput.value.trim();
+            const text = textInput.value.trim();
+            if (!name || !text) return;
+
+            comments.unshift({ name, text, time: 'Baru saja' });
+            try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch (_) {}
+            renderComments();
+            e.target.reset();
+            showToast('Komentar berhasil ditambahkan!');
+        }
+
+        function resetComments() {
+            comments = [...defaultComments];
+            try { localStorage.removeItem(COMMENTS_KEY); } catch (_) {}
+            renderComments();
+            showToast('Komentar dikembalikan ke default.');
+        }
+
+        function initSlideDeckSwipe() {
+            const deck = document.getElementById('slide-deck');
+            if (!d
